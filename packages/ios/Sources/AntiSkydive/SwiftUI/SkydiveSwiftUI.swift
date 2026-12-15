@@ -59,33 +59,39 @@ private struct SkydiveScreenModifier: ViewModifier {
     }
 }
 
-/// Holds one subscription for the lifetime of the view and delivers synchronously on the main
-/// thread. A global handler that changes app state re-renders the hierarchy before an
-/// asynchronously scheduled value (`receive(on:)`, `onReceive`) arrives; the re-render replaces
-/// that subscription and Combine drops the in-flight detection.
-private final class SkydiveDetectionObserver: ObservableObject {
-    var action: (SkydiveDetectedError) -> Void = { _ in }
-    private var subscription: AnyCancellable?
+/// Latest `perform` closure for a view-attached global handler (updated every SwiftUI body pass).
+private final class SkydiveOnSkydiveAction: @unchecked Sendable {
+    var perform: (SkydiveDetectedError) -> Void
+    init(_ perform: @escaping (SkydiveDetectedError) -> Void) { self.perform = perform }
+}
 
-    init() {
-        subscription = AntiSkydive.publisher.sink { [weak self] error in
-            guard let action = self?.action else { return }
-            if Thread.isMainThread {
-                action(error)
-            } else {
-                DispatchQueue.main.async { action(error) }
-            }
-        }
+/// Registers ``AntiSkydive/onSkydive(_:)`` while the view is visible. Combine/`onReceive` lost
+/// events when another handler’s `@Published` update re-rendered the hierarchy during `emit(_:)`.
+private final class SkydiveOnSkydiveRegistration: ObservableObject {
+    let actionBox = SkydiveOnSkydiveAction { _ in }
+    private var token: SkydiveCancellable?
+
+    func start() {
+        guard token == nil else { return }
+        let box = actionBox
+        token = AntiSkydive.onSkydive { error in box.perform(error) }
+    }
+
+    func stop() {
+        token?.cancel()
+        token = nil
     }
 }
 
 private struct OnSkydiveModifier: ViewModifier {
     let action: (SkydiveDetectedError) -> Void
-    @StateObject private var observer = SkydiveDetectionObserver()
+    @StateObject private var registration = SkydiveOnSkydiveRegistration()
 
     func body(content: Content) -> some View {
-        observer.action = action
+        registration.actionBox.perform = action
         return content
+            .onAppear { registration.start() }
+            .onDisappear { registration.stop() }
     }
 }
 

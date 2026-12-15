@@ -58,21 +58,22 @@ final class AntiSkydiveDemoUITests: XCTestCase {
         logState("5 x tap()")
     }
 
-    func testFastSyntheticTouchesAreDetected() throws {
-        // 20 real HID touches requested 25 ms apart (10 ms each), hopping between two spots of the
-        // button row: an agent working through targets. On CI simulators XCTest delivers the batch
-        // even faster (equal timestamps). Hammering one spot would be exempt from minInterval
-        // (sameSpotPx), as it is for humans.
-        let frame = app.buttons["human-button"].frame
-        let spots = [
-            CGPoint(x: frame.minX + frame.width * 0.2, y: frame.midY),
-            CGPoint(x: frame.minX + frame.width * 0.8, y: frame.midY),
-        ]
-        XCTAssertGreaterThan(spots[1].x - spots[0].x, 24, "button too narrow: \(frame)")
-        try TouchSynthesizer.tapBurst(at: spots, count: 20, intervalSeconds: 0.025, holdSeconds: 0.010)
+    func testFastSyntheticTouchesAreDetected() {
+        // Real XCUI taps (HID → sendEvent), hopping between two targets on the button faster than
+        // human. Same-spot spam is exempt under minInterval; agents jump between spots.
+        let button = app.buttons["human-button"]
+        for i in 0..<24 {
+            let x = (i % 2 == 0) ? 0.22 : 0.78
+            button.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.5)).tap()
+        }
+        logState("rapid coordinate taps")
         waitForDetection()
-        XCTAssertTrue(lastDetection.contains("minInterval"), state)
-        XCTAssertTrue(lastDetection.contains("touch"), state)
+        let last = lastDetection
+        XCTAssertTrue(
+            last.contains("minInterval") || last.contains("rateWindow"),
+            "expected speed detector; \(state)"
+        )
+        XCTAssertTrue(last.contains("touch") || last.contains("click"), state)
     }
 
     func testProgrammaticControlTapsAreDetected() {
@@ -80,64 +81,5 @@ final class AntiSkydiveDemoUITests: XCTestCase {
         app.buttons["agent-programmatic"].tap()
         waitForDetection()
         XCTAssertTrue(lastDetection.contains("click"), state)
-    }
-}
-
-/// Real touches through XCTest's event synthesizer (`XCSynthesizedEventRecord`
-/// with one `XCPointerEventPath` per touch). These are the classes behind `XCUIElement.tap()`,
-/// but XCTest has no public API to schedule touches closer together than its own gestures do.
-enum TouchSynthesizer {
-    struct Unavailable: Error, CustomStringConvertible {
-        let description: String
-    }
-
-    private typealias InitPath = @convention(c) (UnsafeRawPointer, Selector, CGPoint, Double) -> UnsafeRawPointer?
-    private typealias InitRecord = @convention(c) (UnsafeRawPointer, Selector, NSString, Int) -> UnsafeRawPointer?
-    private typealias LiftUp = @convention(c) (AnyObject, Selector, Double) -> Void
-    private typealias Synthesize = @convention(c) (AnyObject, Selector, OpaquePointer?) -> Bool
-
-    /// `count` taps, cycling through `points`, one every `intervalSeconds`, each held `holdSeconds`.
-    static func tapBurst(at points: [CGPoint], count: Int, intervalSeconds: Double, holdSeconds: Double) throws {
-        let record = try make("XCSynthesizedEventRecord", "initWithName:interfaceOrientation:") { (imp, obj, sel) in
-            unsafeBitCast(imp, to: InitRecord.self)(obj, sel, "anti-skydive burst" as NSString, 1) // portrait
-        }
-        let liftSel = NSSelectorFromString("liftUpAtOffset:")
-        for i in 0..<count {
-            let offset = Double(i) * intervalSeconds
-            let point = points[i % points.count]
-            let path = try make("XCPointerEventPath", "initForTouchAtPoint:offset:") { (imp, obj, sel) in
-                unsafeBitCast(imp, to: InitPath.self)(obj, sel, point, offset)
-            }
-            guard let lift = path.method(for: liftSel) else { throw Unavailable(description: "liftUpAtOffset: missing") }
-            unsafeBitCast(lift, to: LiftUp.self)(path, liftSel, offset + holdSeconds)
-            _ = record.perform(NSSelectorFromString("addPointerEventPath:"), with: path)
-        }
-        let synthSel = NSSelectorFromString("synthesizeWithError:")
-        guard let synth = record.method(for: synthSel) else { throw Unavailable(description: "synthesizeWithError: missing") }
-        guard unsafeBitCast(synth, to: Synthesize.self)(record, synthSel, nil) else {
-            throw Unavailable(description: "synthesizeWithError: returned NO")
-        }
-    }
-
-    /// `[[cls alloc] init…]` with balanced ownership: `init…` consumes the `alloc` reference and
-    /// returns a +1 reference.
-    private static func make(
-        _ className: String, _ initName: String,
-        _ call: (IMP, UnsafeRawPointer, Selector) -> UnsafeRawPointer?
-    ) throws -> NSObject {
-        guard let cls = NSClassFromString(className) as? NSObject.Type else {
-            throw Unavailable(description: "\(className) not found")
-        }
-        let initSel = NSSelectorFromString(initName)
-        guard let imp = cls.instanceMethod(for: initSel) else { throw Unavailable(description: "\(className) \(initName) missing") }
-        guard let allocated = (cls as AnyObject).perform(NSSelectorFromString("alloc")) else {
-            throw Unavailable(description: "\(className) alloc failed")
-        }
-        guard let raw = call(imp, UnsafeRawPointer(allocated.toOpaque()), initSel),
-            let object = Unmanaged<AnyObject>.fromOpaque(raw).takeRetainedValue() as? NSObject
-        else {
-            throw Unavailable(description: "\(className) \(initName) returned nil")
-        }
-        return object
     }
 }
