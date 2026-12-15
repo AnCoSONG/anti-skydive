@@ -4,6 +4,13 @@ options:
   bundleIdPrefix: dev.antiskydive
   deploymentTarget:
     iOS: "15.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
+    DEVELOPMENT_TEAM: ""
+    GENERATE_INFOPLIST_FILE: YES
 packages:
   AntiSkydive:
     path: ../..
@@ -15,8 +22,21 @@ targets:
     dependencies:
       - package: AntiSkydive
         product: AntiSkydive
-    info:
-      path: Sources/Info.plist
-      properties:
-        UILaunchScreen: {}
-        CFBundleDisplayName: anti-skydive
+    settings:
+      base:
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_CFBundleDisplayName: anti-skydive
+  AntiSkydiveDemoUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: AntiSkydiveDemo
+schemes:
+  AntiSkydiveDemo:
+    build:
+      targets:
+        AntiSkydiveDemo: all
+        AntiSkydiveDemoUITests: [test]
+    test:
+      targets: [AntiSkydiveDemoUITests]
