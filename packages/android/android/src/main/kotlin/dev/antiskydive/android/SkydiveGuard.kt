@@ -69,7 +69,8 @@ public class SkydiveGuard internal constructor(
     /** The pure detection engine. */
     public val analyzer: SkydiveAnalyzer get() = engine.analyzer
 
-    internal val observe: Set<ObservedSignal> = options.observe.toSet()
+    /** Native signals this guard observes. */
+    public val observe: Set<ObservedSignal> = options.observe.toSet()
     private val untrustedSignals: Set<String> = options.untrustedSignals.toSet()
     private val accessibilityActionsUntrusted = options.accessibilityActionsUntrusted
     private val fatalHandler = options.fatalHandler
@@ -200,12 +201,21 @@ public class SkydiveGuard internal constructor(
         }
     }
 
-    internal fun trusted(signals: Set<String>): Boolean {
+    /** `false` when [signals] contains one of the configured untrusted signals. */
+    public fun trusted(signals: Set<String>): Boolean {
         for (s in signals) if (s in untrustedSignals) return false
         return true
     }
 
-    /** Feeds input the guard observed itself; returns `true` when it must be blocked. */
+    /**
+     * Entry point for platform bindings (window callbacks, the Compose modifier, custom views)
+     * that observe native input themselves. Unlike [feed] it never throws: in `THROW` mode the
+     * exception goes to `fatalHandler`. Does nothing after [stop].
+     *
+     * @return `true` when the native event must be blocked.
+     */
+    public fun feedObserved(sample: InputSample): Boolean = _running && feedObserved(sample, null)
+
     internal fun feedObserved(sample: InputSample, cancel: (() -> Unit)?): Boolean {
         var blocked = false
         try {
