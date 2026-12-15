@@ -12,6 +12,8 @@ AntiSkydive.onSkydive { error in
 }
 
 let appGuard = SkydiveGuard(GuardOptions(source: "app", block: true))
+// Stricter for a sensitive flow: flag input sustained faster than 2x a typical human (default 3x).
+let checkoutGuard = SkydiveGuard(GuardOptions(maxSpeedup: 2, source: "checkout", block: true))
 ```
 
 ## Layout

@@ -79,6 +79,8 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 
 That's it. A guard starts on creation (`autoStart: true`) and observes the whole app. With `block: true`, the offending input and every following operation are swallowed for `blockForMs` (2 s).
 
+Input counts as superhuman when it is sustained faster than `maxSpeedup` (default **3**) times a typical human. Make it stricter for a sensitive flow with `GuardOptions(maxSpeedup: 2, source: "checkout", block: true)`; see [Speed limit](#speed-limit-maxspeedup).
+
 ### What is observed
 
 | Native input | Sample | Notes |
@@ -149,6 +151,8 @@ skydiveGuard.blocking / .lastError / .analyzer / .reset()
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `mode` | `.event` | `.event`, `.throw` or `.report`, see [Modes](#modes) |
+| `maxSpeedup` | `3` | Max sustained multiple of typical human speed. Every default speed threshold derives from it, see [Speed limit](#speed-limit-maxspeedup) |
+| `baselineMs` | `nil` | `KindTable<Double>` overriding the per-kind human baselines |
 | `threshold` | `0.8` | A finding fires when `score >= threshold` |
 | `historySize` / `historyMs` | `512` / `10000` | Retained samples |
 | `cooldownMs` | `1000` | Min time between two dispatched detections |
@@ -172,10 +176,37 @@ Global handlers always run first, then `onDetect`, then:
 | `.throw` | `try skydiveGuard.check(_:)` and `try analyzer.check(_:)` throw. Detections from UIKit events and from `record` / `feed` go to `fatalHandler` (default: log, no crash). |
 | `.report` | `report` closure and/or JSON `POST` to `reportURL` (fire-and-forget) |
 
+### Speed limit: `maxSpeedup` {#speed-limit-maxspeedup}
+
+All speed thresholds derive from one option, `maxSpeedup` (default `3`): input is superhuman when it is sustained faster than `maxSpeedup ×` a typical human doing the same operation.
+
+| Kind | Human baseline | Min interval at 3× | `rateWindow` limit per 2 s at 3× |
+| --- | --- | --- | --- |
+| `touch`, `click`, `pointerdown` | 400 ms | 133 ms | 30 (absolute 15/s, does not scale) |
+| `keydown`, `input` | 180 ms | 60 ms | 34 |
+| `submit` | 3000 ms | 1000 ms | 2 |
+| `navigation` | 1500 ms | 500 ms | 4 |
+
+Practised power users run about 1.5–2× the typical cadence, so 3× never flags them, while agents (marketed at 10–50×) are caught early. Lower it for high-value flows, raise it for games:
+
+```swift
+.skydiveGuard(GuardOptions(maxSpeedup: 2, source: "checkout", block: true))
+SkydiveGuard(GuardOptions(maxSpeedup: 6))                   // a rhythm game
+SkydiveGuard(GuardOptions(baselineMs: [.keydown: 250]))     // slower typists in your audience
+```
+
+`timingRegularity`, `pointerTeleport`, `pointerPath` and `syntheticEvents` are speed-independent and ignore `maxSpeedup`. A finding's `speedup` is always `baseline / observed interval` (Fitts' law time for `fittsLaw`).
+
+How the pointer rules apply to touches on iOS:
+
+- Hammering the same spot (taps closer than `sameSpotPx`, 24 pt) is human and exempt from `minInterval`. Only the absolute 15 taps/s ceiling of `rateWindow` applies. Agents hopping between targets faster than 133 ms per tap are caught by `minInterval` after 4 intervals.
+- `fittsLaw` skips touch (fingers don't travel like a cursor). It applies to iPadOS trackpad and mouse clicks.
+- `pointerTeleport` skips touch and pen. On iPadOS, its single-event jump rule applies to mouse `pointermove`.
+
 ### `SkydiveAnalyzer` (pure engine)
 
 ```swift
-let analyzer = SkydiveAnalyzer(AnalyzerOptions(threshold: 0.8, source: "server"))
+let analyzer = SkydiveAnalyzer(AnalyzerOptions(maxSpeedup: 3, threshold: 0.8, source: "server"))
 analyzer.feed(sample)     // -> SkydiveDetectedError?
 analyzer.inspect(sample)  // -> [Finding], including those below threshold
 try analyzer.check(sample)
@@ -186,18 +217,19 @@ It is thread-safe (one internal lock), allocation-light, and never touches UIKit
 
 ### Detectors
 
-All built-in detectors are structs with the contract defaults. Per-kind values use `KindTable`, a dictionary literal with an optional `fallback` (the Web `default` key).
+All built-in detectors carry the contract defaults; all but `PointerTeleportDetector` are structs. Per-kind values use `KindTable`, a dictionary literal with an optional `fallback` (the Web `default` key).
 
 | Detector | Options (defaults) |
 | --- | --- |
-| `RateWindowDetector` | `windowMs: 1000`, `maxEvents: [.click: 15, .touch: 15, .pointerdown: 15, .keydown: 25, .input: 30, .submit: 2, .navigation: 4]` |
-| `MinIntervalDetector` | `minMs: [.click: 60, .touch: 60, .pointerdown: 60, .keydown: 25, .input: 20, .submit: 400, .navigation: 250]`, `consecutive: 3` |
+| `RateWindowDetector` | `windowMs: 2000`, `maxSpeedup: 3`, `baselineMs`, `maxEvents` (explicit limits win; derived: 15/s for touch/click/pointerdown, `ceil(windowMs / (baseline / maxSpeedup))` otherwise) |
+| `MinIntervalDetector` | `maxSpeedup: 3`, `baselineMs`, `minMs` (explicit limits win; derived: `baseline / maxSpeedup`), `consecutive: 4`, `sameSpotPx: 24` |
+| `FittsLawDetector` | `maxSpeedup: 3`, `aMs: 100`, `bMs: 150`, `targetWidthPx: 48`, `minDistancePx: 48`, `violations: 2`, `window: 3` (clicks only, touch is skipped) |
 | `TimingRegularityDetector` | `kinds: [.click, .pointerdown, .touch, .keydown]`, `samples: 8`, `maxGapMs: 2000`, `maxCv: 0.06`, `minEntropy: 0.5` |
-| `PointerTeleportDetector` | `maxSpeedPxPerMs: 8`, `minDistancePx: 40` (touch and pen are exempt) |
+| `PointerTeleportDetector` | `maxSpeedPxPerMs: 8`, `minDistancePx: 40`, `jumpPx: 200`, `jumps: 2`, `jumpWindowMs: 10000` (touch and pen are exempt; stateful, a `final class`) |
 | `PointerPathDetector` | `samples: 10`, `maxDeviationPx: 0.75`, `maxVelocityCv: 0.05`, `minLengthPx: 80` |
 | `SyntheticEventsDetector` | Opt-in. Flags `trusted == false`. |
 
-`Detectors.defaults()` returns the first five. `Detectors.humanBaselineMs` drives `speedup`.
+`Detectors.defaults(maxSpeedup:baselineMs:)` returns the first six, in this order. `Detectors.humanBaselineMs`, `Detectors.physiologicalMaxPerSecond` and `Detectors.defaultMaxSpeedup` expose the constants. `limit(for:)` on `RateWindowDetector` and `MinIntervalDetector` returns the effective threshold for a kind.
 
 Write your own by conforming to `Detector`:
 
@@ -261,11 +293,20 @@ Task {
 
 ### Tune thresholds
 
+Start with `maxSpeedup`; it moves every speed threshold together:
+
+```swift
+SkydiveGuard(GuardOptions(maxSpeedup: 2))   // stricter: payments, account changes
+SkydiveGuard(GuardOptions(maxSpeedup: 6))   // looser: games, power-user tools
+```
+
+For finer control, pass detectors explicitly (then pass `maxSpeedup` to each of them):
+
 ```swift
 SkydiveGuard(GuardOptions(
     detectors: [
-        RateWindowDetector(maxEvents: [.touch: 20, .click: 20]),   // a rhythm game
-        MinIntervalDetector(minMs: [.touch: 40], consecutive: 4),
+        RateWindowDetector(maxEvents: [.touch: 50, .click: 50]),   // a rhythm game
+        MinIntervalDetector(maxSpeedup: 5, consecutive: 6),
         TimingRegularityDetector(maxCv: 0.04),
     ],
     threshold: 0.9

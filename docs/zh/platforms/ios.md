@@ -79,6 +79,8 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 
 这样就完成了。guard 创建后会立即启动（`autoStart: true`），观察整个 App 的输入。开启 `block: true` 后，触发检测的那次输入以及之后 `blockForMs`（2 秒）内的所有操作都会被拦截。
 
+当输入持续快于典型人类速度的 `maxSpeedup` 倍（默认 **3** 倍）时，就会被判定为超人速度。敏感流程可以收紧：`GuardOptions(maxSpeedup: 2, source: "checkout", block: true)`，详见[速度上限](#speed-limit-maxspeedup)。
+
 ### 观察哪些输入
 
 | 原生输入 | 样本 | 说明 |
@@ -149,6 +151,8 @@ skydiveGuard.blocking / .lastError / .analyzer / .reset()
 | 选项 | 默认值 | 含义 |
 | --- | --- | --- |
 | `mode` | `.event` | `.event`、`.throw` 或 `.report`，见[模式](#模式) |
+| `maxSpeedup` | `3` | 允许持续达到的典型人类速度倍数，所有默认速度阈值都由它推导，见[速度上限](#speed-limit-maxspeedup) |
+| `baselineMs` | `nil` | `KindTable<Double>`，覆盖各 kind 的人类基线 |
 | `threshold` | `0.8` | `score >= threshold` 时触发 |
 | `historySize` / `historyMs` | `512` / `10000` | 保留的样本数量 / 时长 |
 | `cooldownMs` | `1000` | 两次分发之间的最小间隔 |
@@ -172,10 +176,37 @@ skydiveGuard.blocking / .lastError / .analyzer / .reset()
 | `.throw` | `try skydiveGuard.check(_:)` 和 `try analyzer.check(_:)` 会抛出；来自 UIKit 事件和 `record` / `feed` 的检测交给 `fatalHandler`（默认只记录日志，不会崩溃） |
 | `.report` | 调用 `report` 闭包，和/或向 `reportURL` 发送 JSON `POST`（发出即不管结果） |
 
+### 速度上限：`maxSpeedup` {#speed-limit-maxspeedup}
+
+所有速度阈值都由同一个选项 `maxSpeedup`（默认 `3`）推导：当输入持续快于典型人类做同样操作的 `maxSpeedup` 倍时，判定为超人速度。
+
+| Kind | 人类基线 | 3 倍下的最小间隔 | 3 倍下 `rateWindow` 每 2 秒上限 |
+| --- | --- | --- | --- |
+| `touch`、`click`、`pointerdown` | 400 ms | 133 ms | 30（绝对上限 15 次/秒，不随倍数变化） |
+| `keydown`、`input` | 180 ms | 60 ms | 34 |
+| `submit` | 3000 ms | 1000 ms | 2 |
+| `navigation` | 1500 ms | 500 ms | 4 |
+
+熟练用户的速度大约是典型节奏的 1.5–2 倍，3 倍不会误伤他们；而宣传速度在 10–50 倍的代理会很早被发现。高价值流程可以调低，游戏可以调高：
+
+```swift
+.skydiveGuard(GuardOptions(maxSpeedup: 2, source: "checkout", block: true))
+SkydiveGuard(GuardOptions(maxSpeedup: 6))                   // 节奏类游戏
+SkydiveGuard(GuardOptions(baselineMs: [.keydown: 250]))     // 用户群打字偏慢
+```
+
+`timingRegularity`、`pointerTeleport`、`pointerPath` 和 `syntheticEvents` 与速度无关，不受 `maxSpeedup` 影响。finding 的 `speedup` 始终是 `基线 / 实际间隔`（`fittsLaw` 为 Fitts 定律时间 / 实际时间）。
+
+在 iOS 上，指针规则对触摸的映射如下：
+
+- 反复点同一个位置（两次点击相距小于 `sameSpotPx`，即 24 pt）属于人类行为，不受 `minInterval` 约束，只适用 `rateWindow` 每秒 15 次的绝对上限。代理在不同目标之间以快于 133 ms 的间隔跳点，连续 4 个间隔后会被 `minInterval` 发现。
+- `fittsLaw` 跳过 touch（手指不像光标那样移动），只作用于 iPadOS 触控板和鼠标点击。
+- `pointerTeleport` 跳过 touch 和 pen；在 iPadOS 上，它的单事件跳跃规则作用于鼠标 `pointermove`。
+
 ### `SkydiveAnalyzer`（纯引擎）
 
 ```swift
-let analyzer = SkydiveAnalyzer(AnalyzerOptions(threshold: 0.8, source: "server"))
+let analyzer = SkydiveAnalyzer(AnalyzerOptions(maxSpeedup: 3, threshold: 0.8, source: "server"))
 analyzer.feed(sample)     // -> SkydiveDetectedError?
 analyzer.inspect(sample)  // -> [Finding]，包括低于阈值的
 try analyzer.check(sample)
@@ -186,18 +217,19 @@ analyzer.reset()
 
 ### 检测器
 
-内置检测器都是 struct，默认值与契约一致。按 kind 区分的参数使用 `KindTable`：一个字典字面量，外加可选的 `fallback`（相当于 Web 的 `default` 键）。
+内置检测器的默认值与契约一致；除 `PointerTeleportDetector` 外都是 struct。按 kind 区分的参数使用 `KindTable`：一个字典字面量，外加可选的 `fallback`（相当于 Web 的 `default` 键）。
 
 | 检测器 | 选项（默认值） |
 | --- | --- |
-| `RateWindowDetector` | `windowMs: 1000`，`maxEvents: [.click: 15, .touch: 15, .pointerdown: 15, .keydown: 25, .input: 30, .submit: 2, .navigation: 4]` |
-| `MinIntervalDetector` | `minMs: [.click: 60, .touch: 60, .pointerdown: 60, .keydown: 25, .input: 20, .submit: 400, .navigation: 250]`，`consecutive: 3` |
+| `RateWindowDetector` | `windowMs: 2000`，`maxSpeedup: 3`，`baselineMs`，`maxEvents`（显式值优先；推导值：touch/click/pointerdown 为 15 次/秒，其他为 `ceil(windowMs / (baseline / maxSpeedup))`） |
+| `MinIntervalDetector` | `maxSpeedup: 3`，`baselineMs`，`minMs`（显式值优先；推导值：`baseline / maxSpeedup`），`consecutive: 4`，`sameSpotPx: 24` |
+| `FittsLawDetector` | `maxSpeedup: 3`，`aMs: 100`，`bMs: 150`，`targetWidthPx: 48`，`minDistancePx: 48`，`violations: 2`，`window: 3`（只看 click，跳过 touch） |
 | `TimingRegularityDetector` | `kinds: [.click, .pointerdown, .touch, .keydown]`，`samples: 8`，`maxGapMs: 2000`，`maxCv: 0.06`，`minEntropy: 0.5` |
-| `PointerTeleportDetector` | `maxSpeedPxPerMs: 8`，`minDistancePx: 40`（touch 和 pen 豁免） |
+| `PointerTeleportDetector` | `maxSpeedPxPerMs: 8`，`minDistancePx: 40`，`jumpPx: 200`，`jumps: 2`，`jumpWindowMs: 10000`（touch 和 pen 豁免；有状态，是 `final class`） |
 | `PointerPathDetector` | `samples: 10`，`maxDeviationPx: 0.75`，`maxVelocityCv: 0.05`，`minLengthPx: 80` |
 | `SyntheticEventsDetector` | 需手动启用，标记 `trusted == false` 的样本 |
 
-`Detectors.defaults()` 返回前五个；`Detectors.humanBaselineMs` 用于计算 `speedup`。
+`Detectors.defaults(maxSpeedup:baselineMs:)` 按上表顺序返回前六个。`Detectors.humanBaselineMs`、`Detectors.physiologicalMaxPerSecond` 和 `Detectors.defaultMaxSpeedup` 提供相应常量。`RateWindowDetector` 和 `MinIntervalDetector` 的 `limit(for:)` 返回某个 kind 实际生效的阈值。
 
 遵循 `Detector` 协议即可编写自定义检测器：
 
@@ -261,11 +293,20 @@ Task {
 
 ### 调整阈值
 
+先调 `maxSpeedup`，它会同时移动所有速度阈值：
+
+```swift
+SkydiveGuard(GuardOptions(maxSpeedup: 2))   // 更严格：支付、账户变更
+SkydiveGuard(GuardOptions(maxSpeedup: 6))   // 更宽松：游戏、专业工具
+```
+
+需要更细的控制时，显式传入检测器（此时要分别给每个检测器传 `maxSpeedup`）：
+
 ```swift
 SkydiveGuard(GuardOptions(
     detectors: [
-        RateWindowDetector(maxEvents: [.touch: 20, .click: 20]),   // 节奏类游戏
-        MinIntervalDetector(minMs: [.touch: 40], consecutive: 4),
+        RateWindowDetector(maxEvents: [.touch: 50, .click: 50]),   // 节奏类游戏
+        MinIntervalDetector(maxSpeedup: 5, consecutive: 6),
         TimingRegularityDetector(maxCv: 0.04),
     ],
     threshold: 0.9
