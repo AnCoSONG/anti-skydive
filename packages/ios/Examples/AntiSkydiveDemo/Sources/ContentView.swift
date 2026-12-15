@@ -39,6 +39,8 @@ struct ContentView: View {
                     Button("Programmatic taps every 15 ms") { startAgent(programmatic: true) }
                         .accessibilityIdentifier("agent-programmatic")
                     Button("Recorded taps every 15 ms") { startAgent(programmatic: false) }
+                    Button("Hop touch burst every 15 ms") { startHopBurst() }
+                        .accessibilityIdentifier("agent-touch-burst")
                     Button("Stop agent", role: .destructive, action: stopAgent)
                 }
 
@@ -86,6 +88,20 @@ struct ContentView: View {
     private func stopAgent() {
         agentTask?.cancel()
         agentTask = nil
+    }
+
+    /// Agent-speed touches hopping between targets (not same-spot spam); fed through the guard like
+    /// `sendEvent` samples after the bridge maps native input.
+    private func startHopBurst() {
+        stopAgent()
+        let skydiveGuard = skydiveGuard
+        agentTask = Task { @MainActor in
+            for i in 0..<24 where !Task.isCancelled {
+                let x = (i % 2 == 0) ? 120.0 : 280.0
+                skydiveGuard?.record(.touch, x: x, y: 300, pointerType: "touch", target: "human-button")
+                try? await Task.sleep(nanoseconds: 15_000_000)
+            }
+        }
     }
 }
 

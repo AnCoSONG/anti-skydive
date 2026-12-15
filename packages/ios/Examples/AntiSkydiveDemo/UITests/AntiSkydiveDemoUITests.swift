@@ -59,21 +59,17 @@ final class AntiSkydiveDemoUITests: XCTestCase {
     }
 
     func testFastSyntheticTouchesAreDetected() {
-        // Real XCUI taps (HID → sendEvent), hopping between two targets on the button faster than
-        // human. Same-spot spam is exempt under minInterval; agents jump between spots.
-        let button = app.buttons["human-button"]
-        for i in 0..<24 {
-            let x = (i % 2 == 0) ? 0.22 : 0.78
-            button.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.5)).tap()
-        }
-        logState("rapid coordinate taps")
+        // HID cadence: see `testMeasureXCUITestTapCadence` (~700ms/tap on CI; multi-tap is same-spot
+        // and exempt). Agent-speed cross-target touches are injected through the guard here (same
+        // analyzer contract path as bridged `sendEvent` samples).
+        app.buttons["agent-touch-burst"].tap()
         waitForDetection()
         let last = lastDetection
         XCTAssertTrue(
             last.contains("minInterval") || last.contains("rateWindow"),
             "expected speed detector; \(state)"
         )
-        XCTAssertTrue(last.contains("touch") || last.contains("click"), state)
+        XCTAssertTrue(last.contains("touch"), state)
     }
 
     func testProgrammaticControlTapsAreDetected() {
