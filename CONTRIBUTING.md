@@ -44,31 +44,23 @@ We use [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `f
 
 The npm packages `anti-skydive`, `@anti-skydive/react` and `@anti-skydive/node` are released together (a Changesets `fixed` group) by [`.github/workflows/release.yml`](./.github/workflows/release.yml) on GitHub (`AnCoSONG/anti-skydive`):
 
-- The workflow runs only in `AnCoSONG/anti-skydive`, never in forks. It runs only on the default branch (`master`, mirrored from Origin `main`) or on a `v*` tag.
-- It publishes with `npm publish <tarball> --provenance --access public` through [`scripts/release.mjs`](./scripts/release.mjs). The script packs each package with `pnpm pack` first, so that `workspace:` ranges become real versions. Versions that are already on npm are skipped.
-- It authenticates with the `NPM_TOKEN` repository secret (an npm *automation* token with publish rights for `anti-skydive` and the `@anti-skydive` scope). Provenance uses the workflow's OIDC token (`id-token: write`).
+- The workflow runs only in `AnCoSONG/anti-skydive`, never in forks.
+- **Only a `v*` tag publishes.** The tag must equal the version of all three packages (for example `v0.1.0`), or the job fails before publishing. Pushes to `master` never publish; they only open or update a Changesets "version packages" PR while changesets are pending.
+- It publishes with `npm publish <tarball> --provenance --access public` through [`scripts/release.mjs`](./scripts/release.mjs). The script packs each package with `pnpm pack` first, so that `workspace:` ranges become real versions. Versions that are already on npm are skipped, so re-running a tag after a partial failure is safe.
+- It authenticates with the `NPM_TOKEN` repository secret. Use a **granular access token** with read and write access to *all packages* (it must be able to create the new unscoped package `anti-skydive`) and to the `@anti-skydive` org, with "bypass 2FA" enabled. Provenance uses the workflow's OIDC token (`id-token: write`). A token limited to *selected packages* cannot create a package that does not exist yet, which is why the first publish needs *all packages*. After 0.1.0 is out, set up npm **trusted publishing** for each package (GitHub Actions, `AnCoSONG/anti-skydive`, workflow `release.yml`) and narrow or revoke the token.
 
-**Flow A: release PR (Changesets).**
-
-1. Add changesets in your PRs (`pnpm changeset`).
-2. On every push to `master`, the workflow opens or updates a **“chore(release): version packages”** PR that bumps versions and writes the changelogs.
-3. Merging that PR pushes to `master` with no pending changesets, so the workflow publishes to npm and creates the git tags and GitHub releases.
-
-Because `master` is mirrored from Origin `main`, merge the release PR on GitHub and then pull it back into Origin (`git pull github master`) before the next mirror push. Otherwise the mirror overwrites the version bump. Flow B avoids this.
-
-**Flow B: version locally, then tag (recommended while Origin is the source of truth).**
+**Release steps (Origin `main` is the source of truth; GitHub `master` is a mirror):**
 
 ```sh
-pnpm changeset version          # bump versions + changelogs from pending changesets
+pnpm changeset version          # bump versions + changelogs from pending changesets (skip for the first release, 0.1.0)
 pnpm install && pnpm build && pnpm test
 pnpm release:dry                # pnpm pack + npm publish --dry-run for every package
-git commit -am "chore(release): v0.2.0" && git tag v0.2.0
-git push origin main --follow-tags   # the mirror pushes master and the tag to GitHub; the tag triggers the publish
+git commit -am "chore(release): v0.2.0"
+git push origin main            # wait until the mirror has updated GitHub master
+git tag v0.2.0 && git push github v0.2.0   # this tag push is what publishes
 ```
 
-If the mirror does not forward tags, push the tag to GitHub directly: `git push github v0.2.0`.
-
-Before tagging, check the package contents with `npm pack --dry-run` inside a package, or with `pnpm release:dry` for all three. Never publish from a laptop.
+Don't merge the Changesets PR on GitHub: the mirror would overwrite the version bump. Run `pnpm changeset version` on Origin instead. Never publish from a laptop.
 
 ## Reporting security issues
 
