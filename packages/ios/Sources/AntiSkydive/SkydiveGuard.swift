@@ -141,7 +141,7 @@ public struct GuardOptions {
 /// ``record(_:x:y:pointerType:trusted:target:)`` and ``feed(_:)``.
 ///
 /// ```swift
-/// let guard = SkydiveGuard(GuardOptions(mode: .event, block: true, source: "checkout"))
+/// let checkoutGuard = SkydiveGuard(GuardOptions(source: "checkout", mode: .event, block: true))
 /// AntiSkydive.onSkydive { error in Telemetry.send(error) }
 /// ```
 ///
@@ -242,7 +242,7 @@ public final class SkydiveGuard: @unchecked Sendable {
     /// Use it to guard sensitive operations:
     ///
     /// ```swift
-    /// try guard.check(InputSample(kind: .submit, t: now))
+    /// try checkoutGuard.check(.submit, target: "pay-button")
     /// ```
     public func check(_ sample: InputSample) throws {
         let outcome = process(sample)

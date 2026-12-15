@@ -1,0 +1,22 @@
+# XcodeGen spec for the demo app:  brew install xcodegen && xcodegen && open AntiSkydiveDemo.xcodeproj
+name: AntiSkydiveDemo
+options:
+  bundleIdPrefix: dev.antiskydive
+  deploymentTarget:
+    iOS: "15.0"
+packages:
+  AntiSkydive:
+    path: ../..
+targets:
+  AntiSkydiveDemo:
+    type: application
+    platform: iOS
+    sources: [Sources]
+    dependencies:
+      - package: AntiSkydive
+        product: AntiSkydive
+    info:
+      path: Sources/Info.plist
+      properties:
+        UILaunchScreen: {}
+        CFBundleDisplayName: anti-skydive

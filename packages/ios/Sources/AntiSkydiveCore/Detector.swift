@@ -83,7 +83,7 @@ extension Detector {
 
 /// How a guard surfaces a detection once global handlers have run.
 public enum SkydiveMode: String, Codable, Hashable, Sendable {
-    /// Throw the error: `try analyzer.check(_:)` / `try guard.check(_:)` throw, and other guard
+    /// Throw the error: `try analyzer.check(_:)` / `try skydiveGuard.check(_:)` throw, and other guard
     /// entry points hand it to `fatalHandler` (default: log, no crash).
     case `throw`
     /// Post ``Foundation/Notification/Name/skydiveDetected`` (`userInfo["error"]`). The default.
