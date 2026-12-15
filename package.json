@@ -17,6 +17,9 @@
     "docs:preview": "pnpm --filter docs preview",
     "demo": "pnpm --filter anti-skydive build && pnpm --filter docs dev"
   },
+  "pnpm": {
+    "onlyBuiltDependencies": ["esbuild"]
+  },
   "devDependencies": {
     "@types/node": "^22.10.0",
     "happy-dom": "^15.11.7",

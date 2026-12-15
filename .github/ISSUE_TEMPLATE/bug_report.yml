@@ -1,0 +1,41 @@
+name: 🐛 Bug report
+description: Something doesn't work, or a real human got flagged
+labels: [bug]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of problem
+      options:
+        - False positive (a human was flagged)
+        - False negative (superhuman input not detected)
+        - Crash / error in the library
+        - Docs
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      multiple: true
+      options: [Web (core), React, Node, iOS, Android]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: 0.1.0
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include the `SkydiveDetectedError` JSON (`err.toJSON()`) if you have it.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction
+      description: Guard options, browser/device, and steps.

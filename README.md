@@ -1,3 +1,106 @@
-# New repo
+<p align="center">
+  <img src="docs/public/wordmark.svg" alt="anti-skydive" width="420">
+</p>
 
-This repo was created by a Cursor cloud agent.
+<p align="center">
+  <b>Catch UIs being driven at 26× human speed.</b><br>
+  Detect superhuman clicks, keystrokes, pointer teleports and navigation bursts from computer-use agents,<br>
+  and raise <b>one global, well-typed <code>SkydiveDetectedError</code></b> that your team handles in one place.
+</p>
+
+<p align="center">
+  <a href="./.github/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/badge/CI-GitHub%20Actions-2088ff?logo=githubactions&logoColor=white"></a>
+  <a href="https://www.npmjs.com/package/anti-skydive"><img alt="npm" src="https://img.shields.io/badge/npm-anti--skydive-cb3837?logo=npm"></a>
+  <img alt="zero dependencies" src="https://img.shields.io/badge/dependencies-0-success">
+  <img alt="size" src="https://img.shields.io/badge/gzip-~5%20kB-blue">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white">
+  <img alt="platforms" src="https://img.shields.io/badge/platforms-Web%20%7C%20iOS%20%7C%20Android-8b5cf6">
+  <a href="./LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-yellow"></a>
+</p>
+
+<p align="center">
+  <a href="./docs/guide/getting-started.md">Getting Started</a> ·
+  <a href="./docs/guide/concepts.md">Concepts</a> ·
+  <a href="./docs/api/index.md">API</a> ·
+  <a href="./docs/recipes/index.md">Recipes</a> ·
+  <a href="./docs/guide/contract.md">Cross-platform contract</a> ·
+  <a href="./docs/zh/index.md">中文</a>
+</p>
+
+---
+
+## Why
+
+Computer-use agents such as **Skydive** read your screen, move the pointer, click and type — at roughly **26× human speed**. If your product assumes a human at the controls (drops, ticketing, games, polls, trading, fraud-sensitive flows), you need to know when that assumption breaks.
+
+anti-skydive watches the *physics* of input — rate, interval, regularity, pointer trajectory — and turns "this is not humanly possible" into a single error your R&D team can **block, throttle, log, challenge or report** centrally.
+
+## Quick start
+
+```sh
+pnpm add anti-skydive
+```
+
+```ts
+import { createSkydiveGuard, onSkydive } from 'anti-skydive'
+
+createSkydiveGuard({ mode: 'event', block: true })
+
+onSkydive((err) => {
+  // SkydiveDetectedError { detector, reason, score, speedup, kind, findings, toJSON() }
+  console.warn(err.message) // [anti-skydive] Superhuman click input detected by "minInterval": … (~26.7x human speed)
+  fetch('/api/security/skydive', { method: 'POST', body: JSON.stringify(err) })
+})
+```
+
+## API at a glance
+
+| | |
+| --- | --- |
+| `createSkydiveGuard(options)` | Capture-phase DOM listener (click, pointer, key, input, submit, history). SSR-safe. Optional `block`. |
+| `onSkydive(handler)` | Global handler registry shared by every guard and bundle. Returns `unsubscribe`. |
+| `SkydiveDetectedError` | The one error: `code: 'SKYDIVE_DETECTED'`, `detector`, `reason`, `score`, `speedup`, `findings`, `toJSON()`. |
+| `mode: 'throw' \| 'event' \| 'report'` | Throw to `window.onerror` / caller, dispatch `window` `skydive` event, or `report`/`sendBeacon`. |
+| `rateWindow` · `minInterval` · `timingRegularity` · `pointerTeleport` · `pointerPath` · `syntheticEvents` | Pluggable detectors with tunable thresholds; write your own in five lines. |
+
+## Packages
+
+| Package | Description |
+| --- | --- |
+| [`anti-skydive`](./packages/core) | Framework-agnostic core: analyzer, detectors, global error, DOM guard. Zero deps. |
+| [`@anti-skydive/react`](./packages/react) | `<SkydiveProvider>`, `useSkydiveGuard`, `useOnSkydive`, `useLastSkydive`. |
+| [`@anti-skydive/node`](./packages/node) | Per-client request-rate analysis + Express/Connect middleware. |
+| [`packages/ios`](./packages/ios) | Swift Package (UIKit / SwiftUI). *Preview.* |
+| [`packages/android`](./packages/android) | Kotlin library (`Window.Callback`). *Preview.* |
+
+All platforms implement the same [cross-platform contract](./docs/guide/contract.md): names, error JSON, modes, defaults and detector formulas.
+
+## How it detects
+
+| Detector | Catches | Default |
+| --- | --- | --- |
+| `rateWindow` | too many operations per second | 15 clicks · 25 keys · 2 submits · 4 navigations |
+| `minInterval` | consecutive operations below human minimum | 3× in a row < 60 ms (click) / 25 ms (key) |
+| `timingRegularity` | metronome timing | CV ≤ 6 % and entropy ≤ 0.5 bit over 8 intervals |
+| `pointerTeleport` | clicks that land far away with no movement | > 8 px/ms over ≥ 40 px (mouse only) |
+| `pointerPath` | perfectly straight constant-speed paths | ≤ 0.75 px deviation, ≤ 5 % velocity CV |
+| `syntheticEvents` | `isTrusted === false` (opt-in) | — |
+
+Defaults are set at or beyond world-record human performance and require consecutive evidence; the test-suite replays simulated human sessions across 25 seeds with **zero** detections.
+
+## Demo & docs
+
+```sh
+pnpm install
+pnpm demo          # VitePress docs with the interactive human-vs-Skydive demo at /guide/demo
+pnpm test          # vitest across packages
+pnpm build
+```
+
+## Contributing
+
+PRs welcome — see [CONTRIBUTING.md](./CONTRIBUTING.md). Please follow the [Code of Conduct](./CODE_OF_CONDUCT.md).
+
+## License
+
+[MIT](./LICENSE) © 2026 anti-skydive contributors
