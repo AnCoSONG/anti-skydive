@@ -9,7 +9,8 @@
 </p>
 
 <p align="center">
-  <a href="./.github/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/badge/CI-GitHub%20Actions-2088ff?logo=githubactions&logoColor=white"></a>
+  <a href="https://github.com/AnCoSONG/anti-skydive/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/AnCoSONG/anti-skydive/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://ancosong.github.io/anti-skydive/"><img alt="docs" src="https://img.shields.io/badge/docs-vitepress-646cff?logo=vitepress&logoColor=white"></a>
   <a href="https://www.npmjs.com/package/anti-skydive"><img alt="npm" src="https://img.shields.io/badge/npm-anti--skydive-cb3837?logo=npm"></a>
   <img alt="zero dependencies" src="https://img.shields.io/badge/dependencies-0-success">
   <img alt="size" src="https://img.shields.io/badge/gzip-~5%20kB-blue">
@@ -19,6 +20,8 @@
 </p>
 
 <p align="center">
+  <a href="https://ancosong.github.io/anti-skydive/"><b>Documentation</b></a> ·
+  <a href="https://ancosong.github.io/anti-skydive/guide/demo"><b>Live demo</b></a> ·
   <a href="./docs/guide/getting-started.md">Getting Started</a> ·
   <a href="./docs/guide/concepts.md">Concepts</a> ·
   <a href="./docs/api/index.md">API</a> ·

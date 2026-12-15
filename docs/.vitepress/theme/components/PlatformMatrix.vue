@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { useData } from 'vitepress';
+import { useData, withBase } from 'vitepress';
 
 const { lang } = useData();
 const zh = computed(() => lang.value.startsWith('zh'));
@@ -61,7 +61,7 @@ const rows = computed(() => [
       }}
     </p>
     <div class="grid">
-      <a v-for="r in rows" :key="r.name" :href="r.link" class="card">
+      <a v-for="r in rows" :key="r.name" :href="withBase(r.link)" class="card">
         <div class="head">
           <span class="icon">{{ r.icon }}</span>
           <strong>{{ r.name }}</strong>

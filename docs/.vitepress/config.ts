@@ -1,6 +1,17 @@
 import { defineConfig, type DefaultTheme } from 'vitepress';
 
-const repo = 'https://origin.cursor.com/justin-song-dev/anti-skydive';
+const repo = 'https://github.com/AnCoSONG/anti-skydive';
+
+// GitHub Pages serves project sites under /<repo>/; Vercel-style hosts serve from /.
+function resolveBase(): string {
+  const explicit = process.env.DOCS_BASE;
+  if (explicit) return explicit.endsWith('/') ? explicit : `${explicit}/`;
+  if (process.env.GITHUB_ACTIONS && process.env.GITHUB_REPOSITORY) {
+    return `/${process.env.GITHUB_REPOSITORY.split('/')[1]}/`;
+  }
+  return '/';
+}
+const base = resolveBase();
 
 function enSidebar(): DefaultTheme.Sidebar {
   return [
@@ -76,11 +87,11 @@ function zhSidebar(): DefaultTheme.Sidebar {
 export default defineConfig({
   title: 'anti-skydive',
   description: 'Detect superhuman, agent-speed UI operations and raise one global, well-typed error.',
-  base: process.env.DOCS_BASE || '/',
+  base,
   cleanUrls: true,
   lastUpdated: false,
   head: [
-    ['link', { rel: 'icon', type: 'image/svg+xml', href: `${process.env.DOCS_BASE || '/'}logo.svg` }],
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}logo.svg` }],
     ['meta', { name: 'theme-color', content: '#6366f1' }],
     ['meta', { property: 'og:title', content: 'anti-skydive' }],
     ['meta', { property: 'og:description', content: 'Catch computer-use agents operating your UI at 26x human speed.' }],
