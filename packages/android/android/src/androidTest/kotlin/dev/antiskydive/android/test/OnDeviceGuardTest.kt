@@ -31,6 +31,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.Collections
+import kotlin.random.Random
 
 /**
  * Real-device tests: input is injected through `Instrumentation.sendPointerSync`, i.e. the
@@ -54,19 +55,34 @@ class OnDeviceGuardTest {
         return guard
     }
 
-    private class Target(val scenario: ActivityScenario<TapActivity>, val activity: TapActivity, val x: Float, val y: Float)
+    private class Target(
+        val scenario: ActivityScenario<TapActivity>,
+        val activity: TapActivity,
+        val x: Float,
+        val y: Float,
+        val left: Float,
+        val top: Float,
+        val width: Float,
+        val height: Float,
+    ) {
+        /** Spot [i] of a 4x4 grid over the button: consecutive spots are far apart, like an agent hopping between targets. */
+        fun spot(i: Int): Pair<Float, Float> {
+            val cell = i * 7 % 16
+            return left + width * (0.15f + 0.7f * (cell % 4) / 3f) to top + height * (0.15f + 0.7f * (cell / 4) / 3f)
+        }
+    }
 
     private fun launch(): Target {
         val scenario = ActivityScenario.launch(TapActivity::class.java)
         var activity: TapActivity? = null
-        var x = 0f
-        var y = 0f
+        val loc = IntArray(2)
+        var w = 0f
+        var h = 0f
         scenario.onActivity {
             activity = it
-            val loc = IntArray(2)
             it.button.getLocationOnScreen(loc)
-            x = loc[0] + it.button.width / 2f
-            y = loc[1] + it.button.height / 2f
+            w = it.button.width.toFloat()
+            h = it.button.height.toFloat()
         }
         // Injection only targets our own windows: wait until the activity really owns input focus,
         // closing system dialogs (e.g. "System UI isn't responding" on slow emulators) meanwhile.
@@ -82,7 +98,7 @@ class OnDeviceGuardTest {
             }
         }
         assertTrue("TapActivity never got window focus. ${focusDump()}", focused)
-        return Target(scenario, activity!!, x, y)
+        return Target(scenario, activity!!, loc[0] + w / 2, loc[1] + h / 2, loc[0].toFloat(), loc[1].toFloat(), w, h)
     }
 
     @Before
@@ -117,6 +133,12 @@ class OnDeviceGuardTest {
         } finally {
             ev.recycle()
         }
+    }
+
+    /** Injects one tap whose down/up event times the caller controls, as an agent would. */
+    private fun tap(downAt: Long, holdMs: Long, at: Pair<Float, Float>) {
+        inject(MotionEvent.ACTION_DOWN, downAt, downAt, at.first, at.second)
+        inject(MotionEvent.ACTION_UP, downAt, downAt + holdMs, at.first, at.second)
     }
 
     @Test
@@ -156,13 +178,9 @@ class OnDeviceGuardTest {
         val event = async(Dispatchers.Default, start = CoroutineStart.UNDISPATCHED) {
             withTimeout(30_000) { AntiSkydive.events.first() }
         }
-        // An agent controls event timing: 30 taps 15 ms apart (≈ 26x human speed).
+        // An agent controls event timing: 30 taps 15 ms apart (≈ 26x human speed), hopping between spots.
         val start = SystemClock.uptimeMillis()
-        repeat(30) { i ->
-            val t = start + i * 15L
-            inject(MotionEvent.ACTION_DOWN, t, t, target.x, target.y)
-            inject(MotionEvent.ACTION_UP, t, t + 4, target.x, target.y)
-        }
+        repeat(30) { i -> tap(start + i * 15L, 4, target.spot(i)) }
         instrumentation.waitForIdleSync()
 
         val emitted = event.await()
@@ -175,6 +193,56 @@ class OnDeviceGuardTest {
         assertTrue("blocking", guard.blocking)
         val clicks = target.activity.clicks.get()
         assertTrue("taps reaching the app after detection must be blocked, got $clicks of 30", clicks < 5)
+        target.scenario.close()
+    }
+
+    @Test
+    fun jittered3to5xAgentIsDetectedAndBlocked() {
+        val guard = install { block = true; blockForMs = 30_000.0 }
+        val target = launch()
+        var t = SystemClock.uptimeMillis()
+        for (seed in 1..3) {
+            val rnd = Random(seed)
+            val before = target.activity.clicks.get()
+            handled.clear()
+            // A "humanised" agent: random 3.2-5x human speed (80-125 ms per tap) and random hold times.
+            t = maxOf(t + 2_000, SystemClock.uptimeMillis())
+            repeat(12) { i ->
+                tap(t, 25L + rnd.nextInt(30), target.spot(i))
+                t += (400.0 / (3.2 + rnd.nextDouble() * 1.8)).toLong()
+            }
+            instrumentation.waitForIdleSync()
+            assertEquals("seed $seed: global handler calls $handled", 1, handled.size)
+            val error = handled[0]
+            assertEquals("seed $seed", "minInterval", error.detector)
+            val speedup = error.speedup ?: 0.0
+            assertTrue("seed $seed: speedup $speedup", speedup in 3.0..5.5)
+            assertTrue("seed $seed: blocking", guard.blocking)
+            val clicks = target.activity.clicks.get() - before
+            assertTrue("seed $seed: $clicks of 12 taps reached the app", clicks <= 4)
+            guard.reset()
+        }
+        target.scenario.close()
+    }
+
+    @Test
+    fun jitteredPowerUserAt2xPasses() {
+        install { block = true }
+        val target = launch()
+        val rnd = Random(42)
+        // A fast human hopping between targets: 1.5-2x the typical cadence, in real time.
+        repeat(12) { i ->
+            val down = SystemClock.uptimeMillis()
+            val at = target.spot(i)
+            inject(MotionEvent.ACTION_DOWN, down, down, at.first, at.second)
+            SystemClock.sleep(40L + rnd.nextInt(40))
+            inject(MotionEvent.ACTION_UP, down, SystemClock.uptimeMillis(), at.first, at.second)
+            val gap = (400.0 / (1.5 + rnd.nextDouble() * 0.5)).toLong()
+            SystemClock.sleep(maxOf(0L, down + gap - SystemClock.uptimeMillis()))
+        }
+        instrumentation.waitForIdleSync()
+        assertEquals("handled: $handled", 0, handled.size)
+        assertEquals(12, target.activity.clicks.get())
         target.scenario.close()
     }
 
