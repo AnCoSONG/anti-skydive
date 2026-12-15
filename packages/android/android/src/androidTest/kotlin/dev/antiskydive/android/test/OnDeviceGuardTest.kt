@@ -66,7 +66,15 @@ class OnDeviceGuardTest {
             x = loc[0] + it.button.width / 2f
             y = loc[1] + it.button.height / 2f
         }
-        instrumentation.waitForIdleSync()
+        // Injection only targets our own windows: wait until the activity really owns input focus.
+        val deadline = SystemClock.uptimeMillis() + 15_000
+        var focused = false
+        while (!focused && SystemClock.uptimeMillis() < deadline) {
+            instrumentation.waitForIdleSync()
+            scenario.onActivity { focused = it.hasWindowFocus() }
+            if (!focused) SystemClock.sleep(100)
+        }
+        assertTrue("TapActivity never got window focus", focused)
         return Target(scenario, activity!!, x, y)
     }
 
