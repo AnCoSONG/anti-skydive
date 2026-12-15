@@ -1,0 +1,13 @@
+{
+  "name": "bench",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bench": "node run.mjs",
+    "report": "node report.mjs"
+  },
+  "dependencies": {
+    "anti-skydive": "workspace:*",
+    "playwright": "1.49.1"
+  }
+}

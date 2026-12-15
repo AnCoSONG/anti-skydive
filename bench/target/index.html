@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>anti-skydive bench target</title>
+    <style>
+      html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; background: #f8fafc; }
+      #app { position: relative; width: 1200px; height: 760px; margin: 0; }
+      .product {
+        position: absolute; width: 150px; height: 56px; border-radius: 10px; border: 1px solid #cbd5e1;
+        background: #fff; font-size: 15px; cursor: pointer;
+      }
+      #coupon { position: absolute; left: 420px; top: 560px; width: 320px; height: 40px; font-size: 16px; padding: 0 10px; }
+      #submit { position: absolute; left: 800px; top: 552px; width: 220px; height: 56px; background: #6366f1; color: #fff; border: 0; border-radius: 10px; font-weight: 700; }
+      #status { position: absolute; left: 20px; top: 700px; font: 13px ui-monospace, monospace; color: #334155; }
+    </style>
+  </head>
+  <body>
+    <form id="app" onsubmit="event.preventDefault()">
+      <button type="button" class="product" id="p0" style="left:60px;top:60px">Product A</button>
+      <button type="button" class="product" id="p1" style="left:520px;top:80px">Product B</button>
+      <button type="button" class="product" id="p2" style="left:960px;top:60px">Product C</button>
+      <button type="button" class="product" id="p3" style="left:80px;top:330px">Product D</button>
+      <button type="button" class="product" id="p4" style="left:540px;top:300px">Product E</button>
+      <button type="button" class="product" id="p5" style="left:980px;top:340px">Product F</button>
+      <input id="coupon" placeholder="Coupon code" autocomplete="off" />
+      <button id="submit" type="submit">Place order</button>
+      <div id="status">waiting</div>
+    </form>
+    <script type="module">
+      import { createSkydiveGuard, onSkydive } from '/core/index.js';
+
+      const params = new URLSearchParams(location.search);
+      const maxSpeedup = Number(params.get('maxSpeedup') || 3);
+      const state = { maxSpeedup, firstInputAt: null, events: 0, detections: [] };
+      window.__bench = state;
+
+      for (const type of ['pointermove', 'pointerdown', 'click', 'keydown']) {
+        window.addEventListener(
+          type,
+          (e) => {
+            if (!e.isTrusted) return;
+            state.events++;
+            if (state.firstInputAt === null && type !== 'pointermove') state.firstInputAt = performance.now();
+          },
+          true,
+        );
+      }
+
+      onSkydive((err) => {
+        const d = {
+          t: performance.now(),
+          detector: err.detector,
+          detectors: err.findings.map((f) => f.detector),
+          speedup: err.speedup ?? null,
+          kind: err.kind,
+          reason: err.reason,
+        };
+        state.detections.push(d);
+        document.getElementById('status').textContent = `DETECTED ${d.detector} ${d.reason}`;
+        window.__benchNotify?.(d);
+      });
+
+      window.__guard = createSkydiveGuard({ maxSpeedup, mode: 'event', cooldownMs: 0, source: 'bench' });
+      document.getElementById('status').textContent = `guard ready (maxSpeedup=${maxSpeedup})`;
+      state.ready = true;
+    </script>
+  </body>
+</html>

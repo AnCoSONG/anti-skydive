@@ -3,6 +3,11 @@
   "version": "0.1.0",
   "description": "React bindings for anti-skydive: guard your app against superhuman, agent-speed UI operations.",
   "license": "MIT",
+  "author": "anti-skydive contributors",
+  "homepage": "https://ancosong.github.io/anti-skydive/",
+  "bugs": {
+    "url": "https://github.com/AnCoSONG/anti-skydive/issues"
+  },
   "type": "module",
   "sideEffects": false,
   "main": "./dist/index.cjs",
@@ -10,16 +15,34 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
-    }
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
   },
-  "files": ["dist"],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "scripts": {
     "build": "tsup src/index.tsx --format esm,cjs --dts --clean --target es2020 --external react --external anti-skydive",
     "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "prepack": "pnpm run build"
   },
   "peerDependencies": {
     "anti-skydive": "workspace:^",
@@ -31,5 +54,24 @@
     "@types/react-dom": "^18.3.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AnCoSONG/anti-skydive.git",
+    "directory": "packages/react"
+  },
+  "keywords": [
+    "anti-skydive",
+    "bot-detection",
+    "computer-use",
+    "ai-agent",
+    "anti-bot",
+    "superhuman",
+    "input-timing",
+    "fitts-law",
+    "rate-limit",
+    "skydive",
+    "react",
+    "react-hooks"
+  ]
 }

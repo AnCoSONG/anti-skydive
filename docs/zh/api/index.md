@@ -10,12 +10,13 @@
 | `onSkydive(handler)` | 注册全局处理函数，返回取消订阅函数；所有守卫、所有 bundle 共享 |
 | `SkydiveDetectedError` | 唯一的全局错误：`code: 'SKYDIVE_DETECTED'`、`detector`、`reason`、`score`、`speedup`、`findings`、`toJSON()` |
 | `createAnalyzer(options)` | 纯引擎，不依赖 DOM，可用于 Worker / Node / 测试 |
-| `rateWindow` / `minInterval` / `timingRegularity` / `pointerTeleport` / `pointerPath` / `syntheticEvents` | 内置检测器，可调参数、可替换、可扩展 |
+| `rateWindow` / `minInterval` / `fittsLaw` / `timingRegularity` / `pointerTeleport` / `pointerPath` / `syntheticEvents` | 内置检测器，可调参数、可替换、可扩展 |
 
 ## 常用选项
 
 | 选项 | 默认值 | 说明 |
 | --- | --- | --- |
+| `maxSpeedup` | `3` | 允许的持续速度相对普通人的最大倍数，所有默认速度阈值都由它推导 |
 | `mode` | `'event'` | `'throw'` 抛出 / `'event'` 派发 window 事件 / `'report'` 上报 |
 | `block` | `false` | 取消可疑事件，并在 `blockForMs`（2000）内持续拦截 |
 | `cooldownMs` | `1000` | 两次分发之间的最小间隔 |

@@ -70,6 +70,14 @@ guard.record('navigation')
 
 ## 5. 调整阈值
 
+最主要的设置是 `maxSpeedup`：允许用户比普通人快多少倍，超过就算超人速度。默认值为 `3`，所有速度阈值都由它推导。
+
+```ts
+createSkydiveGuard({ maxSpeedup: 2 }) // 更严格
+```
+
+需要精细控制时，显式传入检测器：
+
 ```ts
 import { createSkydiveGuard, rateWindow, minInterval, timingRegularity, pointerTeleport } from 'anti-skydive'
 
@@ -77,8 +85,8 @@ createSkydiveGuard({
   threshold: 0.8,
   cooldownMs: 1000,
   detectors: [
-    rateWindow({ windowMs: 1000, maxEvents: { click: 10, submit: 1 } }),
-    minInterval({ minMs: { click: 80 }, consecutive: 4 }),
+    rateWindow({ maxSpeedup: 2, maxEvents: { submit: 1 } }),
+    minInterval({ maxSpeedup: 2, minMs: { click: 150 } }),
     timingRegularity({ maxCv: 0.05 }),
     pointerTeleport(),
   ],

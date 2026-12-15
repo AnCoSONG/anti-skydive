@@ -2,7 +2,27 @@
   "name": "anti-skydive",
   "version": "0.1.0",
   "description": "Detect superhuman, agent-speed UI operations in the browser and raise one global, well-typed SkydiveDetectedError.",
+  "keywords": [
+    "anti-skydive",
+    "bot-detection",
+    "computer-use",
+    "ai-agent",
+    "anti-bot",
+    "superhuman",
+    "input-timing",
+    "fitts-law",
+    "rate-limit",
+    "skydive",
+    "browser",
+    "typescript",
+    "zero-dependency"
+  ],
   "license": "MIT",
+  "author": "anti-skydive contributors",
+  "homepage": "https://ancosong.github.io/anti-skydive/",
+  "bugs": {
+    "url": "https://github.com/AnCoSONG/anti-skydive/issues"
+  },
   "type": "module",
   "sideEffects": false,
   "main": "./dist/index.cjs",
@@ -10,16 +30,38 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
-    }
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
   },
-  "files": ["dist"],
-  "keywords": ["bot-detection", "computer-use", "agent", "anti-bot", "rate-limit", "skydive", "superhuman", "input"],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "scripts": {
     "build": "tsup src/index.ts --format esm,cjs --dts --clean --target es2020",
     "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "prepack": "pnpm run build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AnCoSONG/anti-skydive.git",
+    "directory": "packages/core"
   }
 }

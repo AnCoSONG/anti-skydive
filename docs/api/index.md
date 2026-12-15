@@ -5,7 +5,8 @@ import {
   createSkydiveGuard, createAnalyzer,
   onSkydive, offSkydive, clearSkydiveHandlers, emitSkydive, dispatchSkydive,
   SkydiveDetectedError, isSkydiveError, SKYDIVE_ERROR_CODE, SKYDIVE_EVENT,
-  rateWindow, minInterval, timingRegularity, pointerTeleport, pointerPath, syntheticEvents, defaultDetectors,
+  rateWindow, minInterval, fittsLaw, timingRegularity, pointerTeleport, pointerPath, syntheticEvents, defaultDetectors,
+  DEFAULT_MAX_SPEEDUP, HUMAN_BASELINE_MS, PHYSIOLOGICAL_MAX_PER_SECOND,
 } from 'anti-skydive'
 ```
 
@@ -51,7 +52,9 @@ The pure engine, usable anywhere (workers, Node, React Native, tests).
 
 | Option | Default | |
 | --- | --- | --- |
-| `detectors` | `defaultDetectors()` | Replace the detector list |
+| `maxSpeedup` | `3` | Max sustained multiple of typical human speed; all default speed thresholds derive from it |
+| `baselineMs` | `HUMAN_BASELINE_MS` | Per-kind typical human interval (ms) |
+| `detectors` | `defaultDetectors({ maxSpeedup, baselineMs })` | Replace the detector list |
 | `extraDetectors` | — | Append to defaults |
 | `threshold` | `0.8` | Fire when any `finding.score >= threshold` |
 | `historySize` | `512` | |

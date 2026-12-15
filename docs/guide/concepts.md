@@ -28,18 +28,30 @@ interface Detector {
 }
 ```
 
+## The speed limit: `maxSpeedup`
+
+One option decides what "superhuman" means: **`maxSpeedup`** (default **3**). Input is flagged when it is *sustained* faster than `maxSpeedup ×` a typical human doing the same operation. Every speed threshold is derived from it, so tuning is one number, not a dozen:
+
+```ts
+createSkydiveGuard({ maxSpeedup: 2 })   // stricter: high-value flows
+createSkydiveGuard({ maxSpeedup: 5 })   // looser: games, power tools
+```
+
+Why 3 by default: practised power users run at about 1.5–2× the typical cadence. 3× leaves headroom so they are not flagged, and agents are caught long before marketing-level speeds such as 26×. The [benchmark](./benchmark) shows the effect: an agent mimicking human motion is reliably detected from about 5×, and naive automation at any speed.
+
+Typical-human baselines (`HUMAN_BASELINE_MS`, overridable with `baselineMs`): click 400 ms, key 180 ms, submit 3 s, navigation 1.5 s. At 3× that gives minimum intervals of 133 / 60 / 1000 / 500 ms. Spam-clicking the *same* spot is legitimately human, so it is only capped by an absolute physiological ceiling of 15/s, which does not scale with `maxSpeedup`.
+
 Built-ins (all enabled by default except `syntheticEvents`):
 
-| Detector | Catches | Default |
+| Detector | Catches | Default (at `maxSpeedup: 3`) |
 | --- | --- | --- |
-| `rateWindow` | too many operations per window | 15 clicks / 25 keys / 2 submits / 4 navigations per second |
-| `minInterval` | consecutive operations faster than humanly possible | 3 intervals in a row below 60 ms (click) / 25 ms (key) |
-| `timingRegularity` | metronome-like timing | 8 intervals with CV ≤ 6 % and entropy ≤ 0.5 bit |
-| `pointerTeleport` | clicks far from the last pointer position with no movement | > 8 px/ms over ≥ 40 px (mouse only) |
-| `pointerPath` | perfectly straight, constant-velocity paths | deviation ≤ 0.75 px, velocity CV ≤ 5 % over ≥ 80 px |
+| `rateWindow` | sustained rate above the limit | per 2 s: 34 keys, 2 submits, 4 navigations; pointer kinds 30 (physiological) |
+| `minInterval` | consecutive operations faster than `baseline / maxSpeedup` | 4 in a row (6 for keys); same-spot pointer repeats exempt |
+| `fittsLaw` | target-to-target clicks faster than Fitts' law allows | 2 of the last 3 moves faster than `(250 + 150·log2(D/48+1)) ms / maxSpeedup` |
+| `timingRegularity` | metronome-like timing, at any speed | 8 intervals with CV ≤ 6 % and entropy ≤ 0.5 bit |
+| `pointerTeleport` | pointer jumps without moving in between | press > 8 px/ms away, or 2 single-event jumps ≥ 200 px within 10 s (mouse only) |
+| `pointerPath` | linear-interpolated approach paths | whole approach to a press within 1 px of straight-line, constant-velocity motion |
 | `syntheticEvents` *(opt-in)* | `isTrusted === false` events | — |
-
-Human references used for defaults: the click-speed world record is ~14 clicks/s (≈ 70 ms), fast typists average 80–120 ms between keys, and human timing variance is typically 20–60 %.
 
 ## Findings, score and speedup
 

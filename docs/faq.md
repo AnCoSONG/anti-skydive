@@ -2,7 +2,11 @@
 
 ### Will it flag fast humans, gamers or power users?
 
-Defaults sit at or beyond world-record human performance (≈ 14 clicks/s) and require **consecutive** evidence: one double-click, a key rollover or a quick flick never fires. The test suite replays simulated human sessions over 25 random seeds with zero detections. If your audience is extreme (rhythm games, speed-typing tests), raise the per-kind limits.
+The default limit is `maxSpeedup: 3`, three times a typical human, and every rule needs sustained or repeated evidence. Spam-clicking the same button, a double-click, a key rollover or a quick flick does not fire. In the [benchmark](/guide/benchmark), the generated `power-user` (about 2×), `spam-clicker` and `elderly` profiles produce no detections. Very fast typists (130+ wpm) are the known edge case. For extreme audiences (rhythm games, typing tests), raise `maxSpeedup` or the per-kind `baselineMs`.
+
+### How is "human speed" defined, and is it tuned for 26×?
+
+No. Each kind of operation has a typical-human baseline: click 400 ms, key 180 ms, submit 3 s, navigation 1.5 s. Pointer travel is judged with Fitts' law. Anything sustained faster than `maxSpeedup ×` that baseline is flagged, so the threshold is 3× by default, not 26×. The [benchmark](/guide/benchmark) reports detection from 1.5× to 50×.
 
 ### Can't an agent just slow down?
 

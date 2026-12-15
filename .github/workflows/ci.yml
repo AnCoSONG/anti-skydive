@@ -30,6 +30,33 @@ jobs:
       - run: pnpm docs:build
         if: matrix.node == 22
 
+  bench:
+    name: Adversarial benchmark (Playwright, CDP, xdotool)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: sudo apt-get update && sudo apt-get install -y xvfb xdotool
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter bench exec playwright install --with-deps chromium
+      - name: Run benchmark under Xvfb
+        run: xvfb-run -a -s "-screen 0 1920x1200x24" pnpm bench
+        env:
+          TRIALS: '2'
+          HUMAN_SEEDS: '3'
+          BENCH_FAIL_ON_FP: '1'
+      - run: pnpm bench:report >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bench-results
+          path: bench/results/latest.json
+
   android:
     name: Android (Gradle build, unit + Robolectric tests)
     runs-on: ubuntu-latest

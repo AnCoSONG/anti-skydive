@@ -15,12 +15,20 @@
     "docs:dev": "pnpm --filter anti-skydive build && pnpm --filter docs dev",
     "docs:build": "pnpm --filter anti-skydive build && pnpm --filter docs build",
     "docs:preview": "pnpm --filter docs preview",
-    "demo": "pnpm --filter anti-skydive build && pnpm --filter docs dev"
+    "demo": "pnpm --filter anti-skydive build && pnpm --filter docs dev",
+    "bench": "pnpm --filter anti-skydive build && pnpm --filter bench bench",
+    "bench:report": "pnpm --filter bench report",
+    "changeset": "changeset",
+    "release": "node scripts/release.mjs",
+    "release:dry": "pnpm build && node scripts/release.mjs --dry-run"
   },
   "pnpm": {
-    "onlyBuiltDependencies": ["esbuild"]
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
   },
   "devDependencies": {
+    "@changesets/cli": "^2.31.1",
     "@types/node": "^22.10.0",
     "happy-dom": "^15.11.7",
     "tsup": "^8.3.5",

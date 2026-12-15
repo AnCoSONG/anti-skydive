@@ -4,7 +4,6 @@ import {
   distance,
   intervals,
   median,
-  pointLineDistance,
   timingEntropy,
 } from './stats';
 import type { Detector, InputKind, InputSample } from './types';
@@ -129,8 +128,8 @@ export function rateWindow(options: RateWindowOptions = {}): Detector {
 export interface MinIntervalOptions extends SpeedOptions {
   /** Explicit minimum interval (ms) per kind. Derived default: `baseline / maxSpeedup`. */
   minMs?: PerKind<number>;
-  /** Number of consecutive too-fast intervals required. Default `4`. */
-  consecutive?: number;
+  /** Number of consecutive too-fast intervals required. Default `{ keydown: 6, input: 6, default: 4 }`. */
+  consecutive?: number | PerKind<number>;
   /** Pointer operations closer than this (px) count as repeats on the same spot and are exempt. Default `24`. */
   sameSpotPx?: number;
 }
@@ -139,7 +138,10 @@ export interface MinIntervalOptions extends SpeedOptions {
 export function minInterval(options: MinIntervalOptions = {}): Detector {
   const { maxSpeedup, baselines } = resolveSpeed(options);
   const explicit = options.minMs ?? {};
-  const consecutive = Math.max(1, options.consecutive ?? 4);
+  const consecutiveTable: PerKind<number> =
+    typeof options.consecutive === 'number'
+      ? { default: options.consecutive }
+      : { keydown: 6, input: 6, default: 4, ...options.consecutive };
   const sameSpotPx = options.sameSpotPx ?? 24;
 
   function min(kind: InputKind): number | undefined {
@@ -155,6 +157,7 @@ export function minInterval(options: MinIntervalOptions = {}): Detector {
     inspect(sample, ctx) {
       const limit = min(sample.kind);
       if (limit === undefined) return null;
+      const consecutive = Math.max(1, pick(consecutiveTable, sample.kind) ?? 4);
       const hist = ctx.history(sample.kind);
       if (hist.length < consecutive + 1) return null;
       const tail = hist.slice(-(consecutive + 1));
@@ -183,7 +186,7 @@ export function minInterval(options: MinIntervalOptions = {}): Detector {
 // ---------------------------------------------------------------------------
 
 export interface FittsLawOptions extends SpeedOptions {
-  /** Fitts' law intercept for a typical human, ms. Default `100` (conservative). */
+  /** Fitts' law intercept for a typical human, ms (includes minimal verification time). Default `250`. */
   aMs?: number;
   /** Fitts' law slope for a typical human, ms/bit. Default `150`. */
   bMs?: number;
@@ -203,7 +206,7 @@ export interface FittsLawOptions extends SpeedOptions {
  */
 export function fittsLaw(options: FittsLawOptions = {}): Detector {
   const { maxSpeedup } = resolveSpeed(options);
-  const a = options.aMs ?? 100;
+  const a = options.aMs ?? 250;
   const b = options.bMs ?? 150;
   const w = options.targetWidthPx ?? 48;
   const minD = options.minDistancePx ?? 48;
@@ -370,50 +373,59 @@ export function pointerTeleport(options: PointerTeleportOptions = {}): Detector 
 // ---------------------------------------------------------------------------
 
 export interface PointerPathOptions {
-  /** Number of recent moves to analyse. Default `10`. */
-  samples?: number;
-  /** Max perpendicular deviation (px) from a straight line. Default `0.75`. */
+  /** Minimum number of moves in the approach path. Default `6`. */
+  minMoves?: number;
+  /**
+   * Max distance (px) between each move and where a straight, constant-velocity motion would put it
+   * at that time. Tolerates integer pixel rounding. Default `1`.
+   */
   maxDeviationPx?: number;
-  /** Max coefficient of variation of the per-step velocity. Default `0.05`. */
-  maxVelocityCv?: number;
-  /** Ignore paths shorter than this. Default `80`. */
+  /** Ignore approach paths shorter than this. Default `120`. */
   minLengthPx?: number;
+  /** Only moves within this many ms before the press count as its approach. Default `3000`. */
+  maxApproachMs?: number;
 }
 
-/** Perfectly straight pointer paths at perfectly constant velocity (linear interpolation). */
+/**
+ * Linear interpolation: on each press, the pointer's whole approach path (moves since the previous
+ * press) is checked. Scripted moves (`page.mouse.move(x, y, { steps })`) follow a straight line at
+ * constant velocity; human movements accelerate, decelerate and wobble, leaving large residuals.
+ */
 export function pointerPath(options: PointerPathOptions = {}): Detector {
-  const n = options.samples ?? 10;
-  const maxDev = options.maxDeviationPx ?? 0.75;
-  const maxVcv = options.maxVelocityCv ?? 0.05;
-  const minLen = options.minLengthPx ?? 80;
+  const minMoves = options.minMoves ?? 6;
+  const maxDev = options.maxDeviationPx ?? 1;
+  const minLen = options.minLengthPx ?? 120;
+  const maxApproach = options.maxApproachMs ?? 3000;
   return {
     name: 'pointerPath',
-    kinds: ['pointermove'],
+    kinds: ['pointerdown'],
     inspect(sample, ctx) {
-      const moves = ctx
-        .history('pointermove')
-        .filter((s) => s.x !== undefined && s.y !== undefined && s.pointerType !== 'touch')
-        .slice(-n);
-      if (moves.length < n) return null;
+      if (sample.pointerType === 'touch') return null;
+      const hist = ctx.history(['pointermove', 'pointerdown']);
+      const moves: Array<InputSample & { x: number; y: number }> = [];
+      for (let i = hist.length - 2; i >= 0; i--) {
+        const s = hist[i]!;
+        if (s.kind !== 'pointermove' || s.t < sample.t - maxApproach) break;
+        if (hasXY(s) && s.pointerType !== 'touch') moves.unshift(s);
+      }
+      if (moves.length < minMoves) return null;
       const a = moves[0]!;
       const b = moves[moves.length - 1]!;
-      const len = distance(a.x!, a.y!, b.x!, b.y!);
-      if (len < minLen) return null;
-      let maxSeen = 0;
-      const velocities: number[] = [];
-      for (let i = 1; i < moves.length; i++) {
+      const len = distance(a.x, a.y, b.x, b.y);
+      const span = b.t - a.t;
+      if (len < minLen || span <= 0) return null;
+      let worst = 0;
+      for (let i = 1; i < moves.length - 1; i++) {
         const p = moves[i]!;
-        const q = moves[i - 1]!;
-        maxSeen = Math.max(maxSeen, pointLineDistance(p.x!, p.y!, a.x!, a.y!, b.x!, b.y!));
-        velocities.push(distance(q.x!, q.y!, p.x!, p.y!) / Math.max(p.t - q.t, 0.5));
+        const f = (p.t - a.t) / span;
+        worst = Math.max(worst, distance(p.x, p.y, a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f));
+        if (worst > maxDev) return null;
       }
-      const vcv = coefficientOfVariation(velocities);
-      if (maxSeen > maxDev || vcv > maxVcv) return null;
       return {
         detector: 'pointerPath',
-        reason: `pointer moved ${len.toFixed(0)}px in a perfect line (max deviation ${maxSeen.toFixed(2)}px) at constant speed`,
+        reason: `pointer approached along a ${len.toFixed(0)}px straight line at constant velocity (max residual ${worst.toFixed(2)}px)`,
         score: 0.85,
-        details: { length: len, deviation: maxSeen, velocityCv: vcv },
+        details: { length: len, residual: worst, moves: moves.length },
       };
     },
   };

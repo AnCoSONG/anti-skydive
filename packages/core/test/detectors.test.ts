@@ -56,7 +56,7 @@ describe('minInterval', () => {
   });
 
   it('derives thresholds from maxSpeedup', () => {
-    const keys = (gap: number) => Array.from({ length: 6 }, (_, i) => ({ kind: 'keydown' as const, t: i * gap }));
+    const keys = (gap: number) => Array.from({ length: 8 }, (_, i) => ({ kind: 'keydown' as const, t: i * gap }));
     // 100ms between keys = 1.8x a typical 180ms typist
     expect(run(keys(100), { detectors: [minInterval()] })).toHaveLength(0);
     expect(run(keys(100), { detectors: [minInterval({ maxSpeedup: 1.5 })] }).length).toBeGreaterThan(0);
@@ -147,7 +147,8 @@ describe('pointerPath', () => {
   it('flags perfectly linear constant-speed paths', () => {
     const a = createAnalyzer({ detectors: [pointerPath()] });
     let err = null;
-    for (let i = 0; i < 10; i++) err = a.feed({ kind: 'pointermove', t: i * 16, x: i * 20, y: i * 10, pointerType: 'mouse' });
+    for (let i = 0; i < 12; i++) a.feed({ kind: 'pointermove', t: i * 16, x: i * 20, y: i * 10, pointerType: 'mouse' });
+    err = a.feed({ kind: 'pointerdown', t: 200, x: 220, y: 110, pointerType: 'mouse' });
     expect(err?.detector).toBe('pointerPath');
   });
 });

@@ -22,6 +22,7 @@ function enSidebar(): DefaultTheme.Sidebar {
         { text: 'Getting Started (Web)', link: '/guide/getting-started' },
         { text: 'Concepts', link: '/guide/concepts' },
         { text: 'Interactive Demo', link: '/guide/demo' },
+        { text: 'Benchmark', link: '/guide/benchmark' },
       ],
     },
     {
@@ -61,6 +62,7 @@ function zhSidebar(): DefaultTheme.Sidebar {
         { text: '快速开始（Web）', link: '/zh/guide/getting-started' },
         { text: '核心概念', link: '/zh/guide/concepts' },
         { text: '交互演示', link: '/zh/guide/demo' },
+        { text: '基准测试', link: '/zh/guide/benchmark' },
       ],
     },
     {
@@ -89,6 +91,7 @@ export default defineConfig({
   description: 'Detect superhuman, agent-speed UI operations and raise one global, well-typed error.',
   base,
   cleanUrls: true,
+  srcExclude: ['snippets/**'],
   lastUpdated: false,
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}logo.svg` }],
@@ -109,6 +112,7 @@ export default defineConfig({
         nav: [
           { text: 'Guide', link: '/guide/getting-started' },
           { text: 'Demo', link: '/guide/demo' },
+          { text: 'Benchmark', link: '/guide/benchmark' },
           {
             text: 'Platforms',
             items: [
@@ -140,6 +144,7 @@ export default defineConfig({
         nav: [
           { text: '指南', link: '/zh/guide/getting-started' },
           { text: '演示', link: '/zh/guide/demo' },
+          { text: '基准', link: '/zh/guide/benchmark' },
           {
             text: '平台',
             items: [

@@ -76,6 +76,14 @@ guard.record('navigation')
 
 ## 5. Tune
 
+The main setting is `maxSpeedup`: how many times faster than a typical human someone may operate before it counts as superhuman. The default is `3`, and every speed threshold is derived from it.
+
+```ts
+createSkydiveGuard({ maxSpeedup: 2 }) // stricter
+```
+
+For fine control, pass detectors explicitly:
+
 ```ts
 import { createSkydiveGuard, rateWindow, minInterval, timingRegularity, pointerTeleport } from 'anti-skydive'
 
@@ -83,8 +91,8 @@ createSkydiveGuard({
   threshold: 0.8,
   cooldownMs: 1000,
   detectors: [
-    rateWindow({ windowMs: 1000, maxEvents: { click: 10, submit: 1 } }),
-    minInterval({ minMs: { click: 80 }, consecutive: 4 }),
+    rateWindow({ maxSpeedup: 2, maxEvents: { submit: 1 } }),
+    minInterval({ maxSpeedup: 2, minMs: { click: 150 } }),
     timingRegularity({ maxCv: 0.05 }),
     pointerTeleport(),
   ],

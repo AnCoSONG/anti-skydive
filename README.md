@@ -80,16 +80,19 @@ All platforms implement the same [cross-platform contract](./docs/guide/contract
 
 ## How it detects
 
-| Detector | Catches | Default |
+One number sets what "superhuman" means: **`maxSpeedup`** (default **3×** a typical human). Every speed threshold is derived from it, so the library is not tuned to catch only marketing-level speeds like 26×.
+
+| Detector | Catches | Default (at `maxSpeedup: 3`) |
 | --- | --- | --- |
-| `rateWindow` | too many operations per second | 15 clicks · 25 keys · 2 submits · 4 navigations |
-| `minInterval` | consecutive operations below human minimum | 3× in a row < 60 ms (click) / 25 ms (key) |
-| `timingRegularity` | metronome timing | CV ≤ 6 % and entropy ≤ 0.5 bit over 8 intervals |
-| `pointerTeleport` | clicks that land far away with no movement | > 8 px/ms over ≥ 40 px (mouse only) |
-| `pointerPath` | perfectly straight constant-speed paths | ≤ 0.75 px deviation, ≤ 5 % velocity CV |
+| `rateWindow` | sustained rate above the limit | per 2 s: 34 keys · 2 submits · 4 navigations (pointer kinds: physiological 15/s) |
+| `minInterval` | consecutive operations faster than `baseline / maxSpeedup` | click 133 ms · key 60 ms · submit 1 s |
+| `fittsLaw` | target-to-target clicks faster than Fitts' law allows | `(250 + 150·log2(D/48+1)) ms / maxSpeedup` |
+| `timingRegularity` | metronome timing at any speed | CV ≤ 6 % and entropy ≤ 0.5 bit over 8 intervals |
+| `pointerTeleport` | pointer jumps (`page.click`, CDP, xdotool) | 2 single-event jumps ≥ 200 px, or presses > 8 px/ms away |
+| `pointerPath` | linear-interpolated approach paths | within 1 px of straight-line, constant-velocity motion |
 | `syntheticEvents` | `isTrusted === false` (opt-in) | — |
 
-Defaults are set at or beyond world-record human performance and require consecutive evidence; the test-suite replays simulated human sessions across 25 seeds with **zero** detections.
+The [adversarial benchmark](https://ancosong.github.io/anti-skydive/guide/benchmark) attacks a protected page with Playwright, raw CDP and xdotool from 1.5× to 50×, with and without human-mimicking evasion, plus generated human traces for false positives. It runs in CI.
 
 ## Demo & docs
 

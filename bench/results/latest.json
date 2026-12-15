@@ -1,0 +1,2254 @@
+{
+  "config": {
+    "maxSpeedup": 3,
+    "speeds": [
+      1.5,
+      2,
+      3,
+      5,
+      10,
+      26,
+      50
+    ],
+    "drivers": [
+      "playwright",
+      "cdp",
+      "xdotool"
+    ],
+    "trials": 3,
+    "humanSeeds": 4,
+    "humanDriver": "cdp"
+  },
+  "startedAt": "2026-12-15T06:40:48.073Z",
+  "agents": [
+    {
+      "driver": "playwright",
+      "evasive": false,
+      "speed": 1.5,
+      "trial": 0,
+      "detected": true,
+      "ttdMs": 2747,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 7,
+      "planMs": 15187,
+      "wallMs": 2806
+    },
+    {
+      "driver": "playwright",
+      "evasive": false,
+      "speed": 1.5,
+      "trial": 1,
+      "detected": true,
+      "ttdMs": 2746,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 7,
+      "planMs": 15187,
+      "wallMs": 2803
+    },
+    {
+      "driver": "playwright",
+      "evasive": false,
+      "speed": 1.5,
+      "trial": 2,
+      "detected": true,
+      "ttdMs": 2746,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 7,
+      "planMs": 15187,
+      "wallMs": 2804
+    },
+    {
+      "driver": "playwright",
+      "evasive": false,
+      "speed": 2,
+      "trial": 0,
+      "detected": true,
+      "ttdMs": 2061,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 7,
+      "planMs": 11390,
+      "wallMs": 2118
+    },
+    {
+      "driver": "playwright",
+      "evasive": false,
+      "speed": 2,
+      "trial": 1,
+      "detected": true,
+      "ttdMs": 2060,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 7,
+      "planMs": 11390,
+      "wallMs": 2116
+    },
+    {
+      "driver": "playwright",
+      "evasive": false,
+      "speed": 2,
+      "trial": 2,
+      "detected": true,
+      "ttdMs": 2061,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 7,
+      "planMs": 11390,
+      "wallMs": 2117
+    },
+    {
+      "driver": "playwright",
+      "evasive": false,
+      "speed": 3,
+      "trial": 0,
+      "detected": true,
+      "ttdMs": 1372,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 7,
+      "planMs": 7594,
+      "wallMs": 1429
+    },
+    {
+      "driver": "playwright",
+      "evasive": false,
+      "speed": 3,
+      "trial": 1,
+      "detected": true,
+      "ttdMs": 1374,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 7,
+      "planMs": 7594,
+      "wallMs": 1432
+    },
+    {
+      "driver": "playwright",
+      "evasive": false,
+      "speed": 3,
+      "trial": 2,
+      "detected": true,
+      "ttdMs": 1373,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 7,
+      "planMs": 7594,
+      "wallMs": 1430
+    },
+    {
+      "driver": "playwright",
+      "evasive": false,
+      "speed": 5,
+      "trial": 0,
+      "detected": true,
+      "ttdMs": 824,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 7,
+      "planMs": 4556,
+      "wallMs": 879
+    },
+    {
+      "driver": "playwright",
+      "evasive": false,
+      "speed": 5,
+      "trial": 1,
+      "detected": true,
+      "ttdMs": 826,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 7,
+      "planMs": 4556,
+      "wallMs": 881
+    },
+    {
+      "driver": "playwright",
+      "evasive": false,
+      "speed": 5,
+      "trial": 2,
+      "detected": true,
+      "ttdMs": 825,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 7,
+      "planMs": 4556,
+      "wallMs": 880
+    },
+    {
+      "driver": "playwright",
+      "evasive": false,
+      "speed": 10,
+      "trial": 0,
+      "detected": true,
+      "ttdMs": 412,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 7,
+      "planMs": 2278,
+      "wallMs": 467
+    },
+    {
+      "driver": "playwright",
+      "evasive": false,
+      "speed": 10,
+      "trial": 1,
+      "detected": true,
+      "ttdMs": 412,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 7,
+      "planMs": 2278,
+      "wallMs": 468
+    },
+    {
+      "driver": "playwright",
+      "evasive": false,
+      "speed": 10,
+      "trial": 2,
+      "detected": true,
+      "ttdMs": 414,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 7,
+      "planMs": 2278,
+      "wallMs": 471
+    },
+    {
+      "driver": "playwright",
+      "evasive": false,
+      "speed": 26,
+      "trial": 0,
+      "detected": true,
+      "ttdMs": 159,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 7,
+      "planMs": 876,
+      "wallMs": 216
+    },
+    {
+      "driver": "playwright",
+      "evasive": false,
+      "speed": 26,
+      "trial": 1,
+      "detected": true,
+      "ttdMs": 164,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 7,
+      "planMs": 876,
+      "wallMs": 220
+    },
+    {
+      "driver": "playwright",
+      "evasive": false,
+      "speed": 26,
+      "trial": 2,
+      "detected": true,
+      "ttdMs": 159,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 7,
+      "planMs": 876,
+      "wallMs": 214
+    },
+    {
+      "driver": "playwright",
+      "evasive": false,
+      "speed": 50,
+      "trial": 0,
+      "detected": true,
+      "ttdMs": 83,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 7,
+      "planMs": 456,
+      "wallMs": 137
+    },
+    {
+      "driver": "playwright",
+      "evasive": false,
+      "speed": 50,
+      "trial": 1,
+      "detected": true,
+      "ttdMs": 83,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 7,
+      "planMs": 456,
+      "wallMs": 137
+    },
+    {
+      "driver": "playwright",
+      "evasive": false,
+      "speed": 50,
+      "trial": 2,
+      "detected": true,
+      "ttdMs": 83,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 7,
+      "planMs": 456,
+      "wallMs": 137
+    },
+    {
+      "driver": "playwright",
+      "evasive": true,
+      "speed": 1.5,
+      "trial": 0,
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 828,
+      "planMs": 17622,
+      "wallMs": 18156
+    },
+    {
+      "driver": "playwright",
+      "evasive": true,
+      "speed": 1.5,
+      "trial": 1,
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 729,
+      "planMs": 15166,
+      "wallMs": 15639
+    },
+    {
+      "driver": "playwright",
+      "evasive": true,
+      "speed": 1.5,
+      "trial": 2,
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 706,
+      "planMs": 14782,
+      "wallMs": 15328
+    },
+    {
+      "driver": "playwright",
+      "evasive": true,
+      "speed": 2,
+      "trial": 0,
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 639,
+      "planMs": 12301,
+      "wallMs": 12791
+    },
+    {
+      "driver": "playwright",
+      "evasive": true,
+      "speed": 2,
+      "trial": 1,
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 621,
+      "planMs": 11276,
+      "wallMs": 11972
+    },
+    {
+      "driver": "playwright",
+      "evasive": true,
+      "speed": 2,
+      "trial": 2,
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 605,
+      "planMs": 11825,
+      "wallMs": 12387
+    },
+    {
+      "driver": "playwright",
+      "evasive": true,
+      "speed": 3,
+      "trial": 0,
+      "detected": true,
+      "ttdMs": 1150,
+      "detector": "fittsLaw",
+      "detectors": [
+        "fittsLaw"
+      ],
+      "speedup": 3.815842717719548,
+      "events": 66,
+      "planMs": 7231,
+      "wallMs": 1206
+    },
+    {
+      "driver": "playwright",
+      "evasive": true,
+      "speed": 3,
+      "trial": 1,
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 390,
+      "planMs": 7724,
+      "wallMs": 8321
+    },
+    {
+      "driver": "playwright",
+      "evasive": true,
+      "speed": 3,
+      "trial": 2,
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 341,
+      "planMs": 7654,
+      "wallMs": 8060
+    },
+    {
+      "driver": "playwright",
+      "evasive": true,
+      "speed": 5,
+      "trial": 0,
+      "detected": true,
+      "ttdMs": 1215,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 68,
+      "planMs": 4956,
+      "wallMs": 1274
+    },
+    {
+      "driver": "playwright",
+      "evasive": true,
+      "speed": 5,
+      "trial": 1,
+      "detected": true,
+      "ttdMs": 1002,
+      "detector": "fittsLaw",
+      "detectors": [
+        "fittsLaw"
+      ],
+      "speedup": 3.695343248023762,
+      "events": 57,
+      "planMs": 4268,
+      "wallMs": 1058
+    },
+    {
+      "driver": "playwright",
+      "evasive": true,
+      "speed": 5,
+      "trial": 2,
+      "detected": true,
+      "ttdMs": 1149,
+      "detector": "fittsLaw",
+      "detectors": [
+        "fittsLaw"
+      ],
+      "speedup": 4.059355471175513,
+      "events": 72,
+      "planMs": 4475,
+      "wallMs": 1208
+    },
+    {
+      "driver": "playwright",
+      "evasive": true,
+      "speed": 10,
+      "trial": 0,
+      "detected": true,
+      "ttdMs": 649,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 42,
+      "planMs": 2314,
+      "wallMs": 719
+    },
+    {
+      "driver": "playwright",
+      "evasive": true,
+      "speed": 10,
+      "trial": 1,
+      "detected": true,
+      "ttdMs": 367,
+      "detector": "fittsLaw",
+      "detectors": [
+        "fittsLaw"
+      ],
+      "speedup": 6.245985021313051,
+      "events": 22,
+      "planMs": 2314,
+      "wallMs": 422
+    },
+    {
+      "driver": "playwright",
+      "evasive": true,
+      "speed": 10,
+      "trial": 2,
+      "detected": true,
+      "ttdMs": 566,
+      "detector": "fittsLaw",
+      "detectors": [
+        "fittsLaw"
+      ],
+      "speedup": 5.330831741732664,
+      "events": 37,
+      "planMs": 2366,
+      "wallMs": 623
+    },
+    {
+      "driver": "playwright",
+      "evasive": true,
+      "speed": 26,
+      "trial": 0,
+      "detected": true,
+      "ttdMs": 99,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 7,
+      "planMs": 1008,
+      "wallMs": 154
+    },
+    {
+      "driver": "playwright",
+      "evasive": true,
+      "speed": 26,
+      "trial": 1,
+      "detected": true,
+      "ttdMs": 48,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 3,
+      "planMs": 872,
+      "wallMs": 103
+    },
+    {
+      "driver": "playwright",
+      "evasive": true,
+      "speed": 26,
+      "trial": 2,
+      "detected": true,
+      "ttdMs": 98,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 6,
+      "planMs": 792,
+      "wallMs": 152
+    },
+    {
+      "driver": "playwright",
+      "evasive": true,
+      "speed": 50,
+      "trial": 0,
+      "detected": true,
+      "ttdMs": 115,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 9,
+      "planMs": 462,
+      "wallMs": 171
+    },
+    {
+      "driver": "playwright",
+      "evasive": true,
+      "speed": 50,
+      "trial": 1,
+      "detected": true,
+      "ttdMs": 98,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 9,
+      "planMs": 464,
+      "wallMs": 154
+    },
+    {
+      "driver": "playwright",
+      "evasive": true,
+      "speed": 50,
+      "trial": 2,
+      "detected": true,
+      "ttdMs": 99,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 9,
+      "planMs": 482,
+      "wallMs": 156
+    },
+    {
+      "driver": "cdp",
+      "evasive": false,
+      "speed": 1.5,
+      "trial": 0,
+      "detected": true,
+      "ttdMs": 2750,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 7,
+      "planMs": 15187,
+      "wallMs": 2808
+    },
+    {
+      "driver": "cdp",
+      "evasive": false,
+      "speed": 1.5,
+      "trial": 1,
+      "detected": true,
+      "ttdMs": 2750,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 8,
+      "planMs": 15187,
+      "wallMs": 2818
+    },
+    {
+      "driver": "cdp",
+      "evasive": false,
+      "speed": 1.5,
+      "trial": 2,
+      "detected": true,
+      "ttdMs": 2752,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 7,
+      "planMs": 15187,
+      "wallMs": 2807
+    },
+    {
+      "driver": "cdp",
+      "evasive": false,
+      "speed": 2,
+      "trial": 0,
+      "detected": true,
+      "ttdMs": 2062,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 7,
+      "planMs": 11390,
+      "wallMs": 2121
+    },
+    {
+      "driver": "cdp",
+      "evasive": false,
+      "speed": 2,
+      "trial": 1,
+      "detected": true,
+      "ttdMs": 2060,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 7,
+      "planMs": 11390,
+      "wallMs": 2117
+    },
+    {
+      "driver": "cdp",
+      "evasive": false,
+      "speed": 2,
+      "trial": 2,
+      "detected": true,
+      "ttdMs": 2061,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 7,
+      "planMs": 11390,
+      "wallMs": 2118
+    },
+    {
+      "driver": "cdp",
+      "evasive": false,
+      "speed": 3,
+      "trial": 0,
+      "detected": true,
+      "ttdMs": 1374,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 7,
+      "planMs": 7594,
+      "wallMs": 1443
+    },
+    {
+      "driver": "cdp",
+      "evasive": false,
+      "speed": 3,
+      "trial": 1,
+      "detected": true,
+      "ttdMs": 1375,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 7,
+      "planMs": 7594,
+      "wallMs": 1435
+    },
+    {
+      "driver": "cdp",
+      "evasive": false,
+      "speed": 3,
+      "trial": 2,
+      "detected": true,
+      "ttdMs": 1376,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 7,
+      "planMs": 7594,
+      "wallMs": 1435
+    },
+    {
+      "driver": "cdp",
+      "evasive": false,
+      "speed": 5,
+      "trial": 0,
+      "detected": true,
+      "ttdMs": 826,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 7,
+      "planMs": 4556,
+      "wallMs": 886
+    },
+    {
+      "driver": "cdp",
+      "evasive": false,
+      "speed": 5,
+      "trial": 1,
+      "detected": true,
+      "ttdMs": 826,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 7,
+      "planMs": 4556,
+      "wallMs": 891
+    },
+    {
+      "driver": "cdp",
+      "evasive": false,
+      "speed": 5,
+      "trial": 2,
+      "detected": true,
+      "ttdMs": 827,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 8,
+      "planMs": 4556,
+      "wallMs": 896
+    },
+    {
+      "driver": "cdp",
+      "evasive": false,
+      "speed": 10,
+      "trial": 0,
+      "detected": true,
+      "ttdMs": 414,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 7,
+      "planMs": 2278,
+      "wallMs": 471
+    },
+    {
+      "driver": "cdp",
+      "evasive": false,
+      "speed": 10,
+      "trial": 1,
+      "detected": true,
+      "ttdMs": 415,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 7,
+      "planMs": 2278,
+      "wallMs": 474
+    },
+    {
+      "driver": "cdp",
+      "evasive": false,
+      "speed": 10,
+      "trial": 2,
+      "detected": true,
+      "ttdMs": 413,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 7,
+      "planMs": 2278,
+      "wallMs": 471
+    },
+    {
+      "driver": "cdp",
+      "evasive": false,
+      "speed": 26,
+      "trial": 0,
+      "detected": true,
+      "ttdMs": 159,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 8,
+      "planMs": 876,
+      "wallMs": 217
+    },
+    {
+      "driver": "cdp",
+      "evasive": false,
+      "speed": 26,
+      "trial": 1,
+      "detected": true,
+      "ttdMs": 160,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 7,
+      "planMs": 876,
+      "wallMs": 217
+    },
+    {
+      "driver": "cdp",
+      "evasive": false,
+      "speed": 26,
+      "trial": 2,
+      "detected": true,
+      "ttdMs": 161,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 7,
+      "planMs": 876,
+      "wallMs": 224
+    },
+    {
+      "driver": "cdp",
+      "evasive": false,
+      "speed": 50,
+      "trial": 0,
+      "detected": true,
+      "ttdMs": 83,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 8,
+      "planMs": 456,
+      "wallMs": 145
+    },
+    {
+      "driver": "cdp",
+      "evasive": false,
+      "speed": 50,
+      "trial": 1,
+      "detected": true,
+      "ttdMs": 84,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 7,
+      "planMs": 456,
+      "wallMs": 146
+    },
+    {
+      "driver": "cdp",
+      "evasive": false,
+      "speed": 50,
+      "trial": 2,
+      "detected": true,
+      "ttdMs": 98,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 7,
+      "planMs": 456,
+      "wallMs": 155
+    },
+    {
+      "driver": "cdp",
+      "evasive": true,
+      "speed": 1.5,
+      "trial": 0,
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 828,
+      "planMs": 17622,
+      "wallMs": 18161
+    },
+    {
+      "driver": "cdp",
+      "evasive": true,
+      "speed": 1.5,
+      "trial": 1,
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 729,
+      "planMs": 15166,
+      "wallMs": 15639
+    },
+    {
+      "driver": "cdp",
+      "evasive": true,
+      "speed": 1.5,
+      "trial": 2,
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 706,
+      "planMs": 14782,
+      "wallMs": 15322
+    },
+    {
+      "driver": "cdp",
+      "evasive": true,
+      "speed": 2,
+      "trial": 0,
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 639,
+      "planMs": 12301,
+      "wallMs": 12773
+    },
+    {
+      "driver": "cdp",
+      "evasive": true,
+      "speed": 2,
+      "trial": 1,
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 621,
+      "planMs": 11276,
+      "wallMs": 11972
+    },
+    {
+      "driver": "cdp",
+      "evasive": true,
+      "speed": 2,
+      "trial": 2,
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 605,
+      "planMs": 11825,
+      "wallMs": 12389
+    },
+    {
+      "driver": "cdp",
+      "evasive": true,
+      "speed": 3,
+      "trial": 0,
+      "detected": true,
+      "ttdMs": 1149,
+      "detector": "fittsLaw",
+      "detectors": [
+        "fittsLaw"
+      ],
+      "speedup": 3.811625985284801,
+      "events": 66,
+      "planMs": 7231,
+      "wallMs": 1205
+    },
+    {
+      "driver": "cdp",
+      "evasive": true,
+      "speed": 3,
+      "trial": 1,
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 390,
+      "planMs": 7724,
+      "wallMs": 8324
+    },
+    {
+      "driver": "cdp",
+      "evasive": true,
+      "speed": 3,
+      "trial": 2,
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 341,
+      "planMs": 7654,
+      "wallMs": 8067
+    },
+    {
+      "driver": "cdp",
+      "evasive": true,
+      "speed": 5,
+      "trial": 0,
+      "detected": true,
+      "ttdMs": 1216,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 68,
+      "planMs": 4956,
+      "wallMs": 1278
+    },
+    {
+      "driver": "cdp",
+      "evasive": true,
+      "speed": 5,
+      "trial": 1,
+      "detected": true,
+      "ttdMs": 998,
+      "detector": "fittsLaw",
+      "detectors": [
+        "fittsLaw"
+      ],
+      "speedup": 3.7333072446165696,
+      "events": 57,
+      "planMs": 4268,
+      "wallMs": 1055
+    },
+    {
+      "driver": "cdp",
+      "evasive": true,
+      "speed": 5,
+      "trial": 2,
+      "detected": true,
+      "ttdMs": 1153,
+      "detector": "fittsLaw",
+      "detectors": [
+        "fittsLaw"
+      ],
+      "speedup": 4.078042111687706,
+      "events": 73,
+      "planMs": 4475,
+      "wallMs": 1372
+    },
+    {
+      "driver": "cdp",
+      "evasive": true,
+      "speed": 10,
+      "trial": 0,
+      "detected": true,
+      "ttdMs": 647,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 42,
+      "planMs": 2314,
+      "wallMs": 703
+    },
+    {
+      "driver": "cdp",
+      "evasive": true,
+      "speed": 10,
+      "trial": 1,
+      "detected": true,
+      "ttdMs": 366,
+      "detector": "fittsLaw",
+      "detectors": [
+        "fittsLaw"
+      ],
+      "speedup": 5.900015952980601,
+      "events": 22,
+      "planMs": 2314,
+      "wallMs": 423
+    },
+    {
+      "driver": "cdp",
+      "evasive": true,
+      "speed": 10,
+      "trial": 2,
+      "detected": true,
+      "ttdMs": 566,
+      "detector": "fittsLaw",
+      "detectors": [
+        "fittsLaw"
+      ],
+      "speedup": 5.338608683635934,
+      "events": 37,
+      "planMs": 2366,
+      "wallMs": 623
+    },
+    {
+      "driver": "cdp",
+      "evasive": true,
+      "speed": 26,
+      "trial": 0,
+      "detected": true,
+      "ttdMs": 97,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 7,
+      "planMs": 1008,
+      "wallMs": 156
+    },
+    {
+      "driver": "cdp",
+      "evasive": true,
+      "speed": 26,
+      "trial": 1,
+      "detected": true,
+      "ttdMs": 49,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 3,
+      "planMs": 872,
+      "wallMs": 105
+    },
+    {
+      "driver": "cdp",
+      "evasive": true,
+      "speed": 26,
+      "trial": 2,
+      "detected": true,
+      "ttdMs": 96,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 6,
+      "planMs": 792,
+      "wallMs": 154
+    },
+    {
+      "driver": "cdp",
+      "evasive": true,
+      "speed": 50,
+      "trial": 0,
+      "detected": true,
+      "ttdMs": 116,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 9,
+      "planMs": 462,
+      "wallMs": 173
+    },
+    {
+      "driver": "cdp",
+      "evasive": true,
+      "speed": 50,
+      "trial": 1,
+      "detected": true,
+      "ttdMs": 98,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 9,
+      "planMs": 464,
+      "wallMs": 156
+    },
+    {
+      "driver": "cdp",
+      "evasive": true,
+      "speed": 50,
+      "trial": 2,
+      "detected": true,
+      "ttdMs": 99,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 9,
+      "planMs": 482,
+      "wallMs": 156
+    },
+    {
+      "driver": "xdotool",
+      "evasive": false,
+      "speed": 1.5,
+      "trial": 0,
+      "detected": true,
+      "ttdMs": 2757,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 8,
+      "planMs": 15187,
+      "wallMs": 2851
+    },
+    {
+      "driver": "xdotool",
+      "evasive": false,
+      "speed": 1.5,
+      "trial": 1,
+      "detected": true,
+      "ttdMs": 2751,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 6,
+      "planMs": 15187,
+      "wallMs": 2828
+    },
+    {
+      "driver": "xdotool",
+      "evasive": false,
+      "speed": 1.5,
+      "trial": 2,
+      "detected": true,
+      "ttdMs": 2752,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 6,
+      "planMs": 15187,
+      "wallMs": 2820
+    },
+    {
+      "driver": "xdotool",
+      "evasive": false,
+      "speed": 2,
+      "trial": 0,
+      "detected": true,
+      "ttdMs": 2066,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 6,
+      "planMs": 11390,
+      "wallMs": 2138
+    },
+    {
+      "driver": "xdotool",
+      "evasive": false,
+      "speed": 2,
+      "trial": 1,
+      "detected": true,
+      "ttdMs": 2065,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 6,
+      "planMs": 11390,
+      "wallMs": 2137
+    },
+    {
+      "driver": "xdotool",
+      "evasive": false,
+      "speed": 2,
+      "trial": 2,
+      "detected": true,
+      "ttdMs": 2066,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 6,
+      "planMs": 11390,
+      "wallMs": 2139
+    },
+    {
+      "driver": "xdotool",
+      "evasive": false,
+      "speed": 3,
+      "trial": 0,
+      "detected": true,
+      "ttdMs": 1380,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 6,
+      "planMs": 7594,
+      "wallMs": 1452
+    },
+    {
+      "driver": "xdotool",
+      "evasive": false,
+      "speed": 3,
+      "trial": 1,
+      "detected": true,
+      "ttdMs": 1378,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 6,
+      "planMs": 7594,
+      "wallMs": 1450
+    },
+    {
+      "driver": "xdotool",
+      "evasive": false,
+      "speed": 3,
+      "trial": 2,
+      "detected": true,
+      "ttdMs": 1379,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 6,
+      "planMs": 7594,
+      "wallMs": 1451
+    },
+    {
+      "driver": "xdotool",
+      "evasive": false,
+      "speed": 5,
+      "trial": 0,
+      "detected": true,
+      "ttdMs": 830,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 6,
+      "planMs": 4556,
+      "wallMs": 909
+    },
+    {
+      "driver": "xdotool",
+      "evasive": false,
+      "speed": 5,
+      "trial": 1,
+      "detected": true,
+      "ttdMs": 829,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 6,
+      "planMs": 4556,
+      "wallMs": 912
+    },
+    {
+      "driver": "xdotool",
+      "evasive": false,
+      "speed": 5,
+      "trial": 2,
+      "detected": true,
+      "ttdMs": 830,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 6,
+      "planMs": 4556,
+      "wallMs": 910
+    },
+    {
+      "driver": "xdotool",
+      "evasive": false,
+      "speed": 10,
+      "trial": 0,
+      "detected": true,
+      "ttdMs": 417,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 6,
+      "planMs": 2278,
+      "wallMs": 485
+    },
+    {
+      "driver": "xdotool",
+      "evasive": false,
+      "speed": 10,
+      "trial": 1,
+      "detected": true,
+      "ttdMs": 417,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 6,
+      "planMs": 2278,
+      "wallMs": 487
+    },
+    {
+      "driver": "xdotool",
+      "evasive": false,
+      "speed": 10,
+      "trial": 2,
+      "detected": true,
+      "ttdMs": 416,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 6,
+      "planMs": 2278,
+      "wallMs": 489
+    },
+    {
+      "driver": "xdotool",
+      "evasive": false,
+      "speed": 26,
+      "trial": 0,
+      "detected": true,
+      "ttdMs": 164,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 7,
+      "planMs": 876,
+      "wallMs": 246
+    },
+    {
+      "driver": "xdotool",
+      "evasive": false,
+      "speed": 26,
+      "trial": 1,
+      "detected": true,
+      "ttdMs": 164,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 9,
+      "planMs": 876,
+      "wallMs": 247
+    },
+    {
+      "driver": "xdotool",
+      "evasive": false,
+      "speed": 26,
+      "trial": 2,
+      "detected": true,
+      "ttdMs": 164,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 9,
+      "planMs": 876,
+      "wallMs": 246
+    },
+    {
+      "driver": "xdotool",
+      "evasive": false,
+      "speed": 50,
+      "trial": 0,
+      "detected": true,
+      "ttdMs": 88,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 9,
+      "planMs": 456,
+      "wallMs": 166
+    },
+    {
+      "driver": "xdotool",
+      "evasive": false,
+      "speed": 50,
+      "trial": 1,
+      "detected": true,
+      "ttdMs": 88,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 9,
+      "planMs": 456,
+      "wallMs": 170
+    },
+    {
+      "driver": "xdotool",
+      "evasive": false,
+      "speed": 50,
+      "trial": 2,
+      "detected": true,
+      "ttdMs": 88,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 9,
+      "planMs": 456,
+      "wallMs": 165
+    },
+    {
+      "driver": "xdotool",
+      "evasive": true,
+      "speed": 1.5,
+      "trial": 0,
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 640,
+      "planMs": 17622,
+      "wallMs": 18279
+    },
+    {
+      "driver": "xdotool",
+      "evasive": true,
+      "speed": 1.5,
+      "trial": 1,
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 539,
+      "planMs": 15166,
+      "wallMs": 15828
+    },
+    {
+      "driver": "xdotool",
+      "evasive": true,
+      "speed": 1.5,
+      "trial": 2,
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 518,
+      "planMs": 14782,
+      "wallMs": 15441
+    },
+    {
+      "driver": "xdotool",
+      "evasive": true,
+      "speed": 2,
+      "trial": 0,
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 439,
+      "planMs": 12301,
+      "wallMs": 12930
+    },
+    {
+      "driver": "xdotool",
+      "evasive": true,
+      "speed": 2,
+      "trial": 1,
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 440,
+      "planMs": 11276,
+      "wallMs": 11915
+    },
+    {
+      "driver": "xdotool",
+      "evasive": true,
+      "speed": 2,
+      "trial": 2,
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 435,
+      "planMs": 11825,
+      "wallMs": 12454
+    },
+    {
+      "driver": "xdotool",
+      "evasive": true,
+      "speed": 3,
+      "trial": 0,
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 287,
+      "planMs": 7231,
+      "wallMs": 7831
+    },
+    {
+      "driver": "xdotool",
+      "evasive": true,
+      "speed": 3,
+      "trial": 1,
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 304,
+      "planMs": 7724,
+      "wallMs": 8324
+    },
+    {
+      "driver": "xdotool",
+      "evasive": true,
+      "speed": 3,
+      "trial": 2,
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 287,
+      "planMs": 7654,
+      "wallMs": 8250
+    },
+    {
+      "driver": "xdotool",
+      "evasive": true,
+      "speed": 5,
+      "trial": 0,
+      "detected": true,
+      "ttdMs": 1228,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 57,
+      "planMs": 4956,
+      "wallMs": 1311
+    },
+    {
+      "driver": "xdotool",
+      "evasive": true,
+      "speed": 5,
+      "trial": 1,
+      "detected": true,
+      "ttdMs": 1898,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 80,
+      "planMs": 4268,
+      "wallMs": 1976
+    },
+    {
+      "driver": "xdotool",
+      "evasive": true,
+      "speed": 5,
+      "trial": 2,
+      "detected": true,
+      "ttdMs": 839,
+      "detector": "fittsLaw",
+      "detectors": [
+        "fittsLaw"
+      ],
+      "speedup": 3.152203349486417,
+      "events": 39,
+      "planMs": 4475,
+      "wallMs": 909
+    },
+    {
+      "driver": "xdotool",
+      "evasive": true,
+      "speed": 10,
+      "trial": 0,
+      "detected": true,
+      "ttdMs": 539,
+      "detector": "fittsLaw",
+      "detectors": [
+        "fittsLaw"
+      ],
+      "speedup": 4.554055669167648,
+      "events": 31,
+      "planMs": 2314,
+      "wallMs": 609
+    },
+    {
+      "driver": "xdotool",
+      "evasive": true,
+      "speed": 10,
+      "trial": 1,
+      "detected": true,
+      "ttdMs": 345,
+      "detector": "fittsLaw",
+      "detectors": [
+        "fittsLaw"
+      ],
+      "speedup": 6.293365490131761,
+      "events": 19,
+      "planMs": 2314,
+      "wallMs": 428
+    },
+    {
+      "driver": "xdotool",
+      "evasive": true,
+      "speed": 10,
+      "trial": 2,
+      "detected": true,
+      "ttdMs": 502,
+      "detector": "fittsLaw",
+      "detectors": [
+        "fittsLaw"
+      ],
+      "speedup": 6.281743618413793,
+      "events": 30,
+      "planMs": 2366,
+      "wallMs": 578
+    },
+    {
+      "driver": "xdotool",
+      "evasive": true,
+      "speed": 26,
+      "trial": 0,
+      "detected": true,
+      "ttdMs": 99,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 6,
+      "planMs": 1008,
+      "wallMs": 168
+    },
+    {
+      "driver": "xdotool",
+      "evasive": true,
+      "speed": 26,
+      "trial": 1,
+      "detected": true,
+      "ttdMs": 54,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 6,
+      "planMs": 872,
+      "wallMs": 126
+    },
+    {
+      "driver": "xdotool",
+      "evasive": true,
+      "speed": 26,
+      "trial": 2,
+      "detected": true,
+      "ttdMs": 100,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 7,
+      "planMs": 792,
+      "wallMs": 166
+    },
+    {
+      "driver": "xdotool",
+      "evasive": true,
+      "speed": 50,
+      "trial": 0,
+      "detected": true,
+      "ttdMs": 98,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 7,
+      "planMs": 462,
+      "wallMs": 167
+    },
+    {
+      "driver": "xdotool",
+      "evasive": true,
+      "speed": 50,
+      "trial": 1,
+      "detected": true,
+      "ttdMs": 91,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 9,
+      "planMs": 464,
+      "wallMs": 169
+    },
+    {
+      "driver": "xdotool",
+      "evasive": true,
+      "speed": 50,
+      "trial": 2,
+      "detected": true,
+      "ttdMs": 92,
+      "detector": "pointerTeleport",
+      "detectors": [
+        "pointerTeleport"
+      ],
+      "speedup": null,
+      "events": 9,
+      "planMs": 482,
+      "wallMs": 171
+    }
+  ],
+  "humans": [
+    {
+      "profile": "typical",
+      "seed": 1,
+      "driver": "cdp",
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 998,
+      "planMs": 22695,
+      "wallMs": 23174
+    },
+    {
+      "profile": "typical",
+      "seed": 2,
+      "driver": "cdp",
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 1122,
+      "planMs": 24551,
+      "wallMs": 25537
+    },
+    {
+      "profile": "typical",
+      "seed": 3,
+      "driver": "cdp",
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 1057,
+      "planMs": 24676,
+      "wallMs": 25104
+    },
+    {
+      "profile": "typical",
+      "seed": 4,
+      "driver": "cdp",
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 1194,
+      "planMs": 24106,
+      "wallMs": 24570
+    },
+    {
+      "profile": "power-user",
+      "seed": 1,
+      "driver": "cdp",
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 816,
+      "planMs": 15258,
+      "wallMs": 15905
+    },
+    {
+      "profile": "power-user",
+      "seed": 2,
+      "driver": "cdp",
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 725,
+      "planMs": 15070,
+      "wallMs": 15478
+    },
+    {
+      "profile": "power-user",
+      "seed": 3,
+      "driver": "cdp",
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 865,
+      "planMs": 15727,
+      "wallMs": 16489
+    },
+    {
+      "profile": "power-user",
+      "seed": 4,
+      "driver": "cdp",
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 779,
+      "planMs": 14975,
+      "wallMs": 15521
+    },
+    {
+      "profile": "fast-typist",
+      "seed": 1,
+      "driver": "cdp",
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 832,
+      "planMs": 18479,
+      "wallMs": 18887
+    },
+    {
+      "profile": "fast-typist",
+      "seed": 2,
+      "driver": "cdp",
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 790,
+      "planMs": 17220,
+      "wallMs": 17938
+    },
+    {
+      "profile": "fast-typist",
+      "seed": 3,
+      "driver": "cdp",
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 853,
+      "planMs": 18066,
+      "wallMs": 18474
+    },
+    {
+      "profile": "fast-typist",
+      "seed": 4,
+      "driver": "cdp",
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 908,
+      "planMs": 19008,
+      "wallMs": 19417
+    },
+    {
+      "profile": "spam-clicker",
+      "seed": 1,
+      "driver": "cdp",
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 930,
+      "planMs": 22168,
+      "wallMs": 22589
+    },
+    {
+      "profile": "spam-clicker",
+      "seed": 2,
+      "driver": "cdp",
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 944,
+      "planMs": 23480,
+      "wallMs": 23890
+    },
+    {
+      "profile": "spam-clicker",
+      "seed": 3,
+      "driver": "cdp",
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 1028,
+      "planMs": 23996,
+      "wallMs": 24404
+    },
+    {
+      "profile": "spam-clicker",
+      "seed": 4,
+      "driver": "cdp",
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 1064,
+      "planMs": 23501,
+      "wallMs": 23909
+    },
+    {
+      "profile": "elderly",
+      "seed": 1,
+      "driver": "cdp",
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 1496,
+      "planMs": 38427,
+      "wallMs": 38971
+    },
+    {
+      "profile": "elderly",
+      "seed": 2,
+      "driver": "cdp",
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 1804,
+      "planMs": 40311,
+      "wallMs": 40869
+    },
+    {
+      "profile": "elderly",
+      "seed": 3,
+      "driver": "cdp",
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 1622,
+      "planMs": 40376,
+      "wallMs": 40826
+    },
+    {
+      "profile": "elderly",
+      "seed": 4,
+      "driver": "cdp",
+      "detected": false,
+      "ttdMs": null,
+      "detector": null,
+      "detectors": [],
+      "speedup": null,
+      "events": 1761,
+      "planMs": 40887,
+      "wallMs": 41642
+    }
+  ],
+  "finishedAt": "2026-12-15T06:56:32.100Z"
+}
