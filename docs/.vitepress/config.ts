@@ -92,6 +92,20 @@ export default defineConfig({
   base,
   cleanUrls: true,
   srcExclude: ['snippets/**'],
+  markdown: {
+    config(md) {
+      const tableOpen = md.renderer.rules.table_open;
+      const tableClose = md.renderer.rules.table_close;
+      md.renderer.rules.table_open = (tokens, idx, options, env, self) => {
+        const open = tableOpen ? tableOpen(tokens, idx, options, env, self) : self.renderToken(tokens, idx, options);
+        return `<div class="vp-table-wrap" tabindex="0">\n${open}`;
+      };
+      md.renderer.rules.table_close = (tokens, idx, options, env, self) => {
+        const close = tableClose ? tableClose(tokens, idx, options, env, self) : self.renderToken(tokens, idx, options);
+        return `${close}\n</div>`;
+      };
+    },
+  },
   lastUpdated: false,
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}logo.svg` }],
