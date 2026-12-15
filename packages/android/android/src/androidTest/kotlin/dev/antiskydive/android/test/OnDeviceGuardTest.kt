@@ -100,7 +100,6 @@ class OnDeviceGuardTest {
         shell("dumpsys window windows").lines()
             .filter { "mCurrentFocus" in it || "mFocusedApp" in it || "mFocusedWindow" in it }
             .joinToString(" | ") { it.trim() }
-    }
 
     private fun inject(action: Int, downTime: Long, eventTime: Long, x: Float, y: Float) {
         val ev = MotionEvent.obtain(downTime, eventTime, action, x, y, 0)
