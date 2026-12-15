@@ -59,6 +59,29 @@ private struct SkydiveScreenModifier: ViewModifier {
     }
 }
 
+/// Holds one subscription for the lifetime of the view; `onReceive` with a fresh publisher per
+/// body evaluation could drop detections emitted while SwiftUI resubscribes.
+private final class SkydiveDetectionObserver: ObservableObject {
+    var action: (SkydiveDetectedError) -> Void = { _ in }
+    private var subscription: AnyCancellable?
+
+    init() {
+        subscription = AntiSkydive.publisher
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] in self?.action($0) }
+    }
+}
+
+private struct OnSkydiveModifier: ViewModifier {
+    let action: (SkydiveDetectedError) -> Void
+    @StateObject private var observer = SkydiveDetectionObserver()
+
+    func body(content: Content) -> some View {
+        observer.action = action
+        return content
+    }
+}
+
 extension View {
     /// Guard this view hierarchy while it is on screen: the guard starts on appear and stops on
     /// disappear. SwiftUI input flows through `UIApplication.sendEvent`, so taps, Pencil,
@@ -79,7 +102,7 @@ extension View {
 
     /// Run `action` on the main thread for every detection (global, from every guard).
     public func onSkydive(perform action: @escaping (SkydiveDetectedError) -> Void) -> some View {
-        onReceive(AntiSkydive.publisher.receive(on: DispatchQueue.main), perform: action)
+        modifier(OnSkydiveModifier(action: action))
     }
 
     /// Record a `navigation` operation named `name` into the enclosing guard when this screen appears.

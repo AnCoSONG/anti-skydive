@@ -18,11 +18,16 @@ final class AntiSkydiveDemoUITests: XCTestCase {
     private var lastDetection: String { app.staticTexts["last-detection"].label }
 
     private func waitForDetection(file: StaticString = #filePath, line: UInt = #line) {
-        let detected = NSPredicate(format: "label != %@", "handler detections: 0")
-        let expectation = XCTNSPredicateExpectation(predicate: detected, object: app.staticTexts["handler-count"])
-        let result = XCTWaiter().wait(for: [expectation], timeout: 10)
-        XCTAssertEqual(result, .completed, "no detection; last: \(lastDetection)", file: file, line: line)
-        XCTAssertNotEqual(modifierCount, "modifier detections: 0", file: file, line: line)
+        // The modifier is fed through `receive(on: main)`, so it may update after the global handler.
+        let expectations = [("handler-count", "handler detections: 0"), ("modifier-count", "modifier detections: 0")]
+            .map { id, zero in
+                XCTNSPredicateExpectation(predicate: NSPredicate(format: "label != %@", zero),
+                                          object: app.staticTexts[id])
+            }
+        let result = XCTWaiter().wait(for: expectations, timeout: 10)
+        XCTAssertEqual(result, .completed,
+                       "no detection; \(handlerCount); \(modifierCount); last: \(lastDetection)",
+                       file: file, line: line)
     }
 
     func testHumanPacedTapsAreNotFlagged() {
@@ -37,8 +42,11 @@ final class AntiSkydiveDemoUITests: XCTestCase {
     }
 
     func testFastSyntheticTouchesAreDetected() {
-        // One synthesized gesture of 20 real touches at machine cadence.
-        app.buttons["human-button"].tap(withNumberOfTaps: 20, numberOfTouches: 1)
+        // Synthesized multi-tap gestures (XCTest caps one gesture at 10 taps) at machine cadence.
+        let button = app.buttons["human-button"]
+        for _ in 0..<3 {
+            button.tap(withNumberOfTaps: 10, numberOfTouches: 1)
+        }
         waitForDetection()
     }
 
