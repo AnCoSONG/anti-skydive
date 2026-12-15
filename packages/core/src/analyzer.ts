@@ -1,8 +1,16 @@
-import { defaultDetectors } from './detectors';
+import { defaultDetectors, DEFAULT_MAX_SPEEDUP, type SpeedOptions } from './detectors';
 import { SkydiveDetectedError } from './error';
 import type { DetectionContext, Detector, Finding, InputKind, InputSample } from './types';
 
 export interface AnalyzerOptions {
+  /**
+   * Max sustained multiple of typical human speed before input counts as superhuman.
+   * Every default speed threshold is derived from it. Default `3`. Ignored when `detectors` is set
+   * (pass `maxSpeedup` to each detector instead).
+   */
+  maxSpeedup?: number;
+  /** Override per-kind human baselines (ms) used to derive thresholds. */
+  baselineMs?: SpeedOptions['baselineMs'];
   /** Detection strategies. Default {@link defaultDetectors}. */
   detectors?: Detector[];
   /** Extra detectors appended to the defaults (ignored when `detectors` is set). */
@@ -25,6 +33,7 @@ export interface Analyzer {
   reset(): void;
   readonly detectors: readonly Detector[];
   readonly threshold: number;
+  readonly maxSpeedup: number;
 }
 
 /**
@@ -32,7 +41,11 @@ export interface Analyzer {
  * browsers, workers, Node, Deno, React Native and tests. Native SDKs mirror this exact algorithm.
  */
 export function createAnalyzer(options: AnalyzerOptions = {}): Analyzer {
-  const detectors = options.detectors ?? [...defaultDetectors(), ...(options.extraDetectors ?? [])];
+  const maxSpeedup = options.maxSpeedup ?? DEFAULT_MAX_SPEEDUP;
+  const detectors = options.detectors ?? [
+    ...defaultDetectors({ maxSpeedup, baselineMs: options.baselineMs }),
+    ...(options.extraDetectors ?? []),
+  ];
   const threshold = options.threshold ?? 0.8;
   const historySize = options.historySize ?? 512;
   const historyMs = options.historyMs ?? 10_000;
@@ -69,6 +82,7 @@ export function createAnalyzer(options: AnalyzerOptions = {}): Analyzer {
   return {
     detectors,
     threshold,
+    maxSpeedup,
     inspect,
     feed(sample) {
       const hits = inspect(sample).filter((f) => f.score >= threshold);

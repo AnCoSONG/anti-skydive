@@ -30,7 +30,7 @@ describe('createSkydiveGuard', () => {
     const off = onSkydive(handler);
     const listener = vi.fn();
     window.addEventListener('skydive', listener);
-    const guard = createSkydiveGuard({ now: c.now, detectors: [minInterval()] });
+    const guard = createSkydiveGuard({ now: c.now, detectors: [minInterval({ sameSpotPx: 0 })] });
     burst(document.body, c, 5);
     expect(handler).toHaveBeenCalledTimes(1);
     expect(handler.mock.calls[0]![0]).toBeInstanceOf(SkydiveDetectedError);
@@ -43,7 +43,7 @@ describe('createSkydiveGuard', () => {
 
   it('throw mode: throws from feed()/record()', () => {
     const c = clock();
-    const guard = createSkydiveGuard({ now: c.now, mode: 'throw', autoStart: false, detectors: [minInterval()] });
+    const guard = createSkydiveGuard({ now: c.now, mode: 'throw', autoStart: false, detectors: [minInterval({ sameSpotPx: 0 })] });
     let caught: unknown;
     try {
       for (let i = 0; i < 5; i++) {
@@ -61,7 +61,7 @@ describe('createSkydiveGuard', () => {
     const report = vi.fn();
     const listener = vi.fn();
     window.addEventListener('skydive', listener);
-    const guard = createSkydiveGuard({ now: c.now, mode: 'report', report, autoStart: false, detectors: [minInterval()] });
+    const guard = createSkydiveGuard({ now: c.now, mode: 'report', report, autoStart: false, detectors: [minInterval({ sameSpotPx: 0 })] });
     for (let i = 0; i < 5; i++) {
       c.tick(5);
       guard.record('click');
@@ -75,7 +75,7 @@ describe('createSkydiveGuard', () => {
     const c = clock();
     const handler = vi.fn();
     onSkydive(handler);
-    const guard = createSkydiveGuard({ now: c.now, autoStart: false, cooldownMs: 1000, detectors: [minInterval()] });
+    const guard = createSkydiveGuard({ now: c.now, autoStart: false, cooldownMs: 1000, detectors: [minInterval({ sameSpotPx: 0 })] });
     const results = [];
     for (let i = 0; i < 20; i++) {
       c.tick(5);
@@ -87,14 +87,14 @@ describe('createSkydiveGuard', () => {
 
   it('block: cancels the offending event and keeps blocking for blockForMs', () => {
     const c = clock();
-    const guard = createSkydiveGuard({ now: c.now, block: true, blockForMs: 500, detectors: [minInterval()] });
+    const guard = createSkydiveGuard({ now: c.now, block: true, blockForMs: 500, detectors: [minInterval({ sameSpotPx: 0 })] });
     const appClicks = vi.fn();
     document.body.addEventListener('click', appClicks);
-    burst(document.body, c, 4);
-    expect(appClicks).toHaveBeenCalledTimes(3);
+    burst(document.body, c, 5);
+    expect(appClicks).toHaveBeenCalledTimes(4);
     c.tick(300);
     document.body.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
-    expect(appClicks).toHaveBeenCalledTimes(3);
+    expect(appClicks).toHaveBeenCalledTimes(4);
     expect(guard.blocking).toBe(true);
     c.tick(600);
     expect(guard.blocking).toBe(false);
@@ -106,7 +106,7 @@ describe('createSkydiveGuard', () => {
     const c = clock();
     const handler = vi.fn();
     onSkydive(handler);
-    const guard = createSkydiveGuard({ now: c.now, detectors: [minInterval()] });
+    const guard = createSkydiveGuard({ now: c.now, detectors: [minInterval({ sameSpotPx: 0 })] });
     guard.stop();
     expect(guard.running).toBe(false);
     burst(document.body, c, 10);
@@ -121,7 +121,7 @@ describe('createSkydiveGuard', () => {
       throw new Error('boom');
     });
     onSkydive(good);
-    const guard = createSkydiveGuard({ now: c.now, autoStart: false, detectors: [minInterval()] });
+    const guard = createSkydiveGuard({ now: c.now, autoStart: false, detectors: [minInterval({ sameSpotPx: 0 })] });
     for (let i = 0; i < 5; i++) {
       c.tick(5);
       guard.record('click');
@@ -132,7 +132,7 @@ describe('createSkydiveGuard', () => {
 
   it('serializes to JSON', () => {
     const c = clock();
-    const guard = createSkydiveGuard({ now: c.now, autoStart: false, detectors: [minInterval()] });
+    const guard = createSkydiveGuard({ now: c.now, autoStart: false, detectors: [minInterval({ sameSpotPx: 0 })] });
     let err = null;
     for (let i = 0; i < 5; i++) {
       c.tick(5);

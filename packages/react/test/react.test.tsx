@@ -40,7 +40,7 @@ describe('@anti-skydive/react', () => {
     const root = createRoot(el);
     await act(async () => {
       root.render(
-        <SkydiveProvider now={() => t} detectors={[minInterval()]}>
+        <SkydiveProvider now={() => t} detectors={[minInterval({ sameSpotPx: 0 })]}>
           <Probe />
         </SkydiveProvider>,
       );

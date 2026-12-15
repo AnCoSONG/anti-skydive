@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   createAnalyzer,
   minInterval,
+  fittsLaw,
   pointerPath,
   pointerTeleport,
   rateWindow,
@@ -46,14 +47,26 @@ describe('rateWindow', () => {
 });
 
 describe('minInterval', () => {
-  it('requires N consecutive too-fast intervals', () => {
-    const a = createAnalyzer({ detectors: [minInterval({ consecutive: 3 })] });
-    expect(a.feed({ kind: 'click', t: 0 })).toBeNull();
-    expect(a.feed({ kind: 'click', t: 10 })).toBeNull();
-    expect(a.feed({ kind: 'click', t: 20 })).toBeNull();
-    const err = a.feed({ kind: 'click', t: 30 });
+  it('requires N consecutive too-fast intervals (default 4)', () => {
+    const a = createAnalyzer({ detectors: [minInterval()] });
+    for (const t of [0, 10, 20, 30]) expect(a.feed({ kind: 'click', t })).toBeNull();
+    const err = a.feed({ kind: 'click', t: 40 });
     expect(err?.detector).toBe('minInterval');
     expect(err?.speedup).toBeCloseTo(40, 0);
+  });
+
+  it('derives thresholds from maxSpeedup', () => {
+    const keys = (gap: number) => Array.from({ length: 6 }, (_, i) => ({ kind: 'keydown' as const, t: i * gap }));
+    // 100ms between keys = 1.8x a typical 180ms typist
+    expect(run(keys(100), { detectors: [minInterval()] })).toHaveLength(0);
+    expect(run(keys(100), { detectors: [minInterval({ maxSpeedup: 1.5 })] }).length).toBeGreaterThan(0);
+    // 50ms = 3.6x: caught by the default 3x limit
+    expect(run(keys(50), { detectors: [minInterval()] }).length).toBeGreaterThan(0);
+  });
+
+  it('exempts pointer repeats on the same spot', () => {
+    const a = createAnalyzer({ detectors: [minInterval()] });
+    for (let i = 0; i < 10; i++) expect(a.feed({ kind: 'click', t: i * 90, x: 100, y: 100 })).toBeNull();
   });
 
   it('a single human double-click is fine', () => {
@@ -66,6 +79,22 @@ describe('minInterval', () => {
     a.feed({ kind: 'keydown', t: 0 });
     a.feed({ kind: 'keydown', t: 80 });
     expect(a.feed({ kind: 'keydown', t: 160 })?.detector).toBe('minInterval');
+  });
+});
+
+describe('fittsLaw', () => {
+  it('flags repeated far-apart clicks faster than Fitts allows at 3x', () => {
+    const a = createAnalyzer({ detectors: [fittsLaw()] });
+    const pts = [[50, 50], [600, 400], [50, 400], [600, 50]];
+    const res = pts.map(([x, y], i) => a.feed({ kind: 'click', t: i * 120, x: x!, y: y!, pointerType: 'mouse' }));
+    expect(res[1]).toBeNull();
+    expect(res[2]?.detector).toBe('fittsLaw');
+  });
+
+  it('accepts human-paced target acquisition', () => {
+    const a = createAnalyzer({ detectors: [fittsLaw()] });
+    const pts = [[50, 50], [600, 400], [50, 400], [600, 50]];
+    for (const [i, [x, y]] of pts.entries()) expect(a.feed({ kind: 'click', t: i * 450, x: x!, y: y! })).toBeNull();
   });
 });
 
@@ -96,6 +125,14 @@ describe('pointerTeleport', () => {
     const a = createAnalyzer({ detectors: [pointerTeleport()] });
     a.feed({ kind: 'click', t: 0, x: 10, y: 10, pointerType: 'touch' });
     expect(a.feed({ kind: 'click', t: 5, x: 800, y: 500, pointerType: 'touch' })).toBeNull();
+  });
+
+  it('flags repeated single-event pointer jumps (page.click / xdotool style)', () => {
+    const a = createAnalyzer({ detectors: [pointerTeleport()] });
+    a.feed({ kind: 'pointermove', t: 0, x: 10, y: 10, pointerType: 'mouse' });
+    expect(a.feed({ kind: 'pointermove', t: 500, x: 500, y: 300, pointerType: 'mouse' })).toBeNull();
+    expect(a.feed({ kind: 'click', t: 520, x: 500, y: 300, pointerType: 'mouse' })).toBeNull();
+    expect(a.feed({ kind: 'pointermove', t: 1100, x: 60, y: 420, pointerType: 'mouse' })?.detector).toBe('pointerTeleport');
   });
 
   it('accepts a fast but continuous human flick', () => {

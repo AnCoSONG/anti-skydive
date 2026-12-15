@@ -9,6 +9,7 @@ import {
   type DispatchOptions,
   type InputKind,
   type SkydiveDetectedError,
+  type SpeedOptions,
 } from 'anti-skydive';
 
 export interface RequestGuardOptions extends AnalyzerOptions, Omit<DispatchOptions, 'reportUrl'> {
@@ -34,10 +35,10 @@ export interface RequestGuard {
  * Server-side defaults: `submit` and `navigation` (page/API calls) limits, plus timing regularity.
  * Pointer heuristics are meaningless server-side.
  */
-export function serverDetectors() {
+export function serverDetectors(options: SpeedOptions = {}) {
   return [
-    rateWindow(),
-    minInterval(),
+    rateWindow(options),
+    minInterval(options),
     timingRegularity({ kinds: ['submit', 'navigation', 'custom', 'click', 'keydown'] }),
   ];
 }
@@ -55,7 +56,7 @@ export function createRequestGuard(options: RequestGuardOptions = {}): RequestGu
         clients.delete(clientKey);
       } else {
         c = {
-          analyzer: createAnalyzer({ detectors: options.detectors ?? serverDetectors(), ...options, source: options.source ?? clientKey }),
+          analyzer: createAnalyzer({ detectors: options.detectors ?? serverDetectors(options), ...options, source: options.source ?? clientKey }),
           lastDispatch: -Infinity,
         };
         if (clients.size >= maxClients) clients.delete(clients.keys().next().value as string);

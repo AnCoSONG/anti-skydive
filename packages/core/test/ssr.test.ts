@@ -6,7 +6,7 @@ describe('SSR', () => {
   it('creates an inert guard without window', () => {
     expect(typeof window).toBe('undefined');
     let t = 0;
-    const guard = createSkydiveGuard({ now: () => (t += 5), detectors: [minInterval()] });
+    const guard = createSkydiveGuard({ now: () => (t += 5), detectors: [minInterval({ sameSpotPx: 0 })] });
     expect(guard.running).toBe(false);
     let err = null;
     for (let i = 0; i < 5; i++) err = guard.record('click') ?? err;
