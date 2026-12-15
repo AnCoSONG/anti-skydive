@@ -29,3 +29,29 @@ jobs:
       - run: pnpm test
       - run: pnpm docs:build
         if: matrix.node == 22
+
+  ios-core:
+    name: iOS core (swift test on Linux)
+    runs-on: ubuntu-latest
+    container: swift:6.0
+    defaults:
+      run:
+        working-directory: packages/ios
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift build
+      - run: swift test
+
+  ios:
+    name: iOS (UIKit/SwiftUI on simulator)
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: packages/ios
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test
+      - name: xcodebuild test (iOS Simulator)
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for r,v in d.items() if 'iOS' in r for x in v if x['name'].startswith('iPhone')))")
+          xcodebuild test -scheme AntiSkydive-Package -destination "id=$UDID" -quiet

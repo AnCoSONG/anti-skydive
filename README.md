@@ -73,7 +73,7 @@ onSkydive((err) => {
 | [`anti-skydive`](./packages/core) | Framework-agnostic core: analyzer, detectors, global error, DOM guard. Zero deps. |
 | [`@anti-skydive/react`](./packages/react) | `<SkydiveProvider>`, `useSkydiveGuard`, `useOnSkydive`, `useLastSkydive`. |
 | [`@anti-skydive/node`](./packages/node) | Per-client request-rate analysis + Express/Connect middleware. |
-| [`packages/ios`](./packages/ios) | Swift Package (UIKit / SwiftUI). *Preview.* |
+| [`packages/ios`](./packages/ios) | Swift Package / CocoaPods (iOS 14+): pure-Swift core, UIKit `sendEvent` interception, SwiftUI `.skydiveGuard()`. [Docs](./docs/platforms/ios.md) |
 | [`packages/android`](./packages/android) | Kotlin library (`Window.Callback`). *Preview.* |
 
 All platforms implement the same [cross-platform contract](./docs/guide/contract.md): names, error JSON, modes, defaults and detector formulas.

@@ -100,7 +100,7 @@ enum SkydiveUIKitBridge {
         var deliver = true
         for touch in touches {
             let id = ObjectIdentifier(touch)
-            if !targets.isEmpty {
+            if !targets.isEmpty, touch.phase == .moved || !isKeyboardTouch(touch) {
                 let ptype = pointerType(of: touch)
                 switch touch.phase {
                 case .began:
@@ -171,6 +171,14 @@ enum SkydiveUIKitBridge {
             trusted: true,
             target: withTarget ? label(for: touch.view) : nil
         )
+    }
+
+    /// Touches on the system keyboard (when they reach the app at all) are typing, which is
+    /// observed through `input` text changes instead of as taps.
+    private static func isKeyboardTouch(_ touch: UITouch) -> Bool {
+        guard let window = touch.window else { return false }
+        let name = String(describing: type(of: window))
+        return name.contains("Keyboard") || name.contains("TextEffects")
     }
 
     private static func isInside(_ touch: UITouch) -> Bool {

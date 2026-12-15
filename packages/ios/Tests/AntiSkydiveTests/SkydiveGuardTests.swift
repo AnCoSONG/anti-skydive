@@ -134,7 +134,7 @@ final class SkydiveGuardTests: XCTestCase {
         XCTAssertFalse(skydiveGuard.blocking)
     }
 
-    func testStartStopAndInertWithoutUIKit() {
+    func testStartAndStop() {
         let clock = Clock()
         let skydiveGuard = SkydiveGuard(GuardOptions(now: { clock.t }))
         XCTAssertTrue(skydiveGuard.running)
