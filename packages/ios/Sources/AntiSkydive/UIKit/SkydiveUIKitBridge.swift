@@ -17,7 +17,7 @@ enum SkydiveUIKitBridge {
         init(_ value: SkydiveGuard) { self.value = value }
     }
 
-    nonisolated(unsafe) private static let lock = NSLock()
+    nonisolated private static let lock = NSLock()
     nonisolated(unsafe) private static var guards: [ObjectIdentifier: WeakGuard] = [:]
     nonisolated(unsafe) private static var installed = false
 
