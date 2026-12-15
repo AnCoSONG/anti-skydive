@@ -8,46 +8,42 @@ import AntiSkydiveCore
 /// Converts UIKit input into ``InputSample``s for running guards and decides whether an event
 /// may reach the app.
 ///
-/// Event handling happens on the main thread (UIKit guarantees it); only guard registration
-/// may happen elsewhere and is locked.
+/// Event handling is main-actor isolated (UIKit delivers events on the main thread); guard
+/// registration may happen on any thread and is locked.
+@MainActor
 enum SkydiveUIKitBridge {
     private final class WeakGuard {
         weak var value: SkydiveGuard?
         init(_ value: SkydiveGuard) { self.value = value }
     }
 
-    private static let lock = NSLock()
-    private static var guards: [ObjectIdentifier: WeakGuard] = [:]
-    private static var installed = false
+    nonisolated(unsafe) private static let lock = NSLock()
+    nonisolated(unsafe) private static var guards: [ObjectIdentifier: WeakGuard] = [:]
+    nonisolated(unsafe) private static var installed = false
 
-    // Main-thread state.
     private static var blockedTouches = Set<ObjectIdentifier>()
     private static var blockedPresses = Set<ObjectIdentifier>()
     private static var touchDispatchDepth = 0
-    private static var observers: [NSObjectProtocol] = []
+    private static let textObserver = SkydiveTextObserver()
 
-    static func register(_ skydiveGuard: SkydiveGuard) {
+    nonisolated static func register(_ skydiveGuard: SkydiveGuard) {
         lock.lock()
         guards[ObjectIdentifier(skydiveGuard)] = WeakGuard(skydiveGuard)
         let needsInstall = !installed
         installed = true
         lock.unlock()
         if needsInstall {
-            if Thread.isMainThread {
-                install()
-            } else {
-                DispatchQueue.main.async(execute: install)
-            }
+            Task { @MainActor in install() }
         }
     }
 
-    static func unregister(_ skydiveGuard: SkydiveGuard) {
+    nonisolated static func unregister(_ skydiveGuard: SkydiveGuard) {
         lock.lock()
         guards[ObjectIdentifier(skydiveGuard)] = nil
         lock.unlock()
     }
 
-    static var activeGuards: [SkydiveGuard] {
+    nonisolated static var activeGuards: [SkydiveGuard] {
         lock.lock()
         defer { lock.unlock() }
         return guards.values.compactMap(\.value)
@@ -60,13 +56,11 @@ enum SkydiveUIKitBridge {
         swizzle(UIViewController.self, #selector(UIViewController.viewDidAppear(_:)), #selector(UIViewController.skydive_viewDidAppear(_:)))
         let center = NotificationCenter.default
         for name in [UITextField.textDidChangeNotification, UITextView.textDidChangeNotification] {
-            observers.append(center.addObserver(forName: name, object: nil, queue: nil) { note in
-                textDidChange(note.object as? UIView)
-            })
+            center.addObserver(textObserver, selector: #selector(SkydiveTextObserver.textDidChange(_:)), name: name, object: nil)
         }
     }
 
-    private static func swizzle(_ cls: AnyClass, _ original: Selector, _ replacement: Selector) {
+    nonisolated private static func swizzle(_ cls: AnyClass, _ original: Selector, _ replacement: Selector) {
         guard let o = class_getInstanceMethod(cls, original), let r = class_getInstanceMethod(cls, replacement) else { return }
         if class_addMethod(cls, original, method_getImplementation(r), method_getTypeEncoding(r)) {
             class_replaceMethod(cls, replacement, method_getImplementation(o), method_getTypeEncoding(o))
@@ -235,6 +229,14 @@ enum SkydiveUIKitBridge {
         let targets = activeGuards
         guard !targets.isEmpty else { return }
         feed(InputSample(kind: .input, t: now, trusted: true, target: label(for: view)), .input, targets)
+    }
+}
+
+/// Text-change notifications are posted on the main thread by UIKit text views.
+@MainActor
+private final class SkydiveTextObserver: NSObject {
+    @objc func textDidChange(_ note: Notification) {
+        SkydiveUIKitBridge.textDidChange(note.object as? UIView)
     }
 }
 

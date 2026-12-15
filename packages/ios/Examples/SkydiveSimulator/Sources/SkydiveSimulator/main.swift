@@ -4,7 +4,7 @@ import Foundation
 // Replays a human tapping session and a "Skydive" computer-use agent session through the
 // default analyzer and prints what the global handler receives.
 //
-//   swift run SkydiveSimulator
+//   swift run --package-path Examples/SkydiveSimulator
 
 AntiSkydive.onSkydive { error in
     print("  onSkydive -> \(error.message)")

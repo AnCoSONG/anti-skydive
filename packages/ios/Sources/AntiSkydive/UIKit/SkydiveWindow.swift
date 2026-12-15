@@ -22,6 +22,7 @@ open class SkydiveWindow: UIWindow {
     }
 }
 
+@MainActor
 private final class SkydiveGestureObserver: NSObject {
     weak var skydiveGuard: SkydiveGuard?
     let kind: InputKind

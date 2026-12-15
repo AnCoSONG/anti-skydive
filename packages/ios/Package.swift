@@ -16,11 +16,6 @@ let package = Package(
     targets: [
         .target(name: "AntiSkydiveCore"),
         .target(name: "AntiSkydive", dependencies: ["AntiSkydiveCore"]),
-        .executableTarget(
-            name: "SkydiveSimulator",
-            dependencies: ["AntiSkydiveCore"],
-            path: "Examples/SkydiveSimulator"
-        ),
         .testTarget(name: "AntiSkydiveCoreTests", dependencies: ["AntiSkydiveCore"]),
         .testTarget(name: "AntiSkydiveTests", dependencies: ["AntiSkydive"]),
     ]
