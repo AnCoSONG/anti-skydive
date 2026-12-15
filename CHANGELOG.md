@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.1.4] - 2025-12-16
+
+### Fixed
+
+- **npm publish:** after each upload, wait until the version is visible on the registry (release run 49621089753 reported success but only `@anti-skydive/core@0.1.3` landed; `anti-skydive` stayed on 0.1.2). Re-publish **`anti-skydive@0.1.4`** with the full README on `latest`.
+
 ## [0.1.3] - 2025-12-16
 
 ### Changed
