@@ -59,9 +59,10 @@ final class AntiSkydiveDemoUITests: XCTestCase {
     }
 
     func testFastSyntheticTouchesAreDetected() throws {
-        // 20 real HID touches 25 ms apart (10 ms each), hopping between two spots of the button
-        // row: an agent working through targets at ~16x human speed. Hammering one spot would be
-        // exempt from minInterval (sameSpotPx), as it is for humans.
+        // 20 real HID touches requested 25 ms apart (10 ms each), hopping between two spots of the
+        // button row: an agent working through targets. On CI simulators XCTest delivers the batch
+        // even faster (equal timestamps). Hammering one spot would be exempt from minInterval
+        // (sameSpotPx), as it is for humans.
         let frame = app.buttons["human-button"].frame
         let spots = [
             CGPoint(x: frame.minX + frame.width * 0.2, y: frame.midY),
@@ -82,7 +83,7 @@ final class AntiSkydiveDemoUITests: XCTestCase {
     }
 }
 
-/// Real touches at precise offsets through XCTest's event synthesizer (`XCSynthesizedEventRecord`
+/// Real touches through XCTest's event synthesizer (`XCSynthesizedEventRecord`
 /// with one `XCPointerEventPath` per touch). These are the classes behind `XCUIElement.tap()`,
 /// but XCTest has no public API to schedule touches closer together than its own gestures do.
 enum TouchSynthesizer {

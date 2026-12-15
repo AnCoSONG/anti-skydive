@@ -59,16 +59,23 @@ private struct SkydiveScreenModifier: ViewModifier {
     }
 }
 
-/// Holds one subscription for the lifetime of the view; `onReceive` with a fresh publisher per
-/// body evaluation could drop detections emitted while SwiftUI resubscribes.
+/// Holds one subscription for the lifetime of the view and delivers synchronously on the main
+/// thread. A global handler that changes app state re-renders the hierarchy before an
+/// asynchronously scheduled value (`receive(on:)`, `onReceive`) arrives; the re-render replaces
+/// that subscription and Combine drops the in-flight detection.
 private final class SkydiveDetectionObserver: ObservableObject {
     var action: (SkydiveDetectedError) -> Void = { _ in }
     private var subscription: AnyCancellable?
 
     init() {
-        subscription = AntiSkydive.publisher
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] in self?.action($0) }
+        subscription = AntiSkydive.publisher.sink { [weak self] error in
+            guard let action = self?.action else { return }
+            if Thread.isMainThread {
+                action(error)
+            } else {
+                DispatchQueue.main.async { action(error) }
+            }
+        }
     }
 }
 
