@@ -5,7 +5,6 @@ let package = Package(
     name: "AntiSkydive",
     platforms: [
         .iOS(.v14),
-        .tvOS(.v14),
         .macOS(.v11),
     ],
     products: [
