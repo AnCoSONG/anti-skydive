@@ -1,0 +1,25 @@
+{
+  "name": "anti-skydive",
+  "version": "0.1.0",
+  "description": "Detect superhuman, agent-speed UI operations in the browser and raise one global, well-typed SkydiveDetectedError.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": ["dist"],
+  "keywords": ["bot-detection", "computer-use", "agent", "anti-bot", "rate-limit", "skydive", "superhuman", "input"],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm,cjs --dts --clean --target es2020",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}

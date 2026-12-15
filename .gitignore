@@ -1,0 +1,20 @@
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+docs/.vitepress/dist/
+docs/.vitepress/cache/
+.vercel
+
+# Swift
+.build/
+.swiftpm/
+Package.resolved
+
+# Gradle / Android
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
