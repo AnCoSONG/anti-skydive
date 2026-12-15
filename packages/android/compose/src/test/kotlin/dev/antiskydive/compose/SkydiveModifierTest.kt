@@ -92,7 +92,7 @@ class SkydiveModifierTest {
             skydiveGuardOptions {
                 block = true
                 blockForMs = 60_000.0
-                detectors = listOf(Detectors.minInterval())
+                detectors = listOf(Detectors.minInterval(sameSpotPx = 0.0))
             },
         )
         setContent(guard)

@@ -69,7 +69,8 @@ class MainActivity : ComponentActivity() {
         val decor = window.decorView
         repeat(count) { i ->
             val down = SystemClock.uptimeMillis()
-            val px = x + (i % 5) * 3f
+            // Agents hop between targets; same-spot spam is left to the absolute rate limit.
+            val px = x + (i % 4 - 1.5f) * 32f
             decor.dispatchTouchEvent(event(MotionEvent.ACTION_DOWN, down, down, px, y))
             decor.dispatchTouchEvent(event(MotionEvent.ACTION_UP, down, down + 4, px, y))
             delay(intervalMs)

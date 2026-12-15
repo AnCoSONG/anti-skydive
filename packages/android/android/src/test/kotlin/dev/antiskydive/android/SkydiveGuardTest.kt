@@ -184,29 +184,29 @@ class SkydiveGuardTest {
             block = true
             blockForMs = 2000.0
             // Only time clicks (touch-up), so the detection lands mid-gesture.
-            detectors = listOf(Detectors.minInterval(mapOf(InputKind.TOUCH to 0.0)))
+            detectors = listOf(Detectors.minInterval(minMs = mapOf(InputKind.TOUCH to 0.0), sameSpotPx = 0.0))
         }
         val activity = launch()
         val decor = activity.window.decorView
-        // Three fast taps, then a fourth whose DOWN is delivered and whose UP triggers the detection.
+        // Four fast taps, then a fifth whose DOWN is delivered and whose UP triggers the detection.
         var t = 20_000L
-        repeat(3) { tap(activity, t, holdMs = 1); t += 10 }
-        assertEquals(3, activity.clicks)
+        repeat(4) { tap(activity, t, holdMs = 1); t += 10 }
+        assertEquals(4, activity.clicks)
         clock = t.toDouble()
         decor.dispatchTouchEvent(motion(MotionEvent.ACTION_DOWN, t))
         clock = (t + 2).toDouble()
         decor.dispatchTouchEvent(motion(MotionEvent.ACTION_UP, t + 2, downTime = t))
         idle()
         assertNotNull(g.lastError)
-        assertEquals(3, activity.clicks)
+        assertEquals(4, activity.clicks)
         assertEquals(1, activity.cancels)
         assertTrue(g.blocking)
         // Still blocked: a slow tap does not reach the app.
         tap(activity, t + 500, holdMs = 80)
-        assertEquals(3, activity.clicks)
+        assertEquals(4, activity.clicks)
         // After blockForMs input flows again.
         tap(activity, t + 3000, holdMs = 80)
-        assertEquals(4, activity.clicks)
+        assertEquals(5, activity.clicks)
         assertFalse(g.blocking)
     }
 
@@ -215,7 +215,7 @@ class SkydiveGuardTest {
         val fatal = mutableListOf<SkydiveDetectedException>()
         val g = newGuard {
             mode = SkydiveMode.THROW
-            detectors = listOf(Detectors.minInterval())
+            detectors = listOf(Detectors.minInterval(sameSpotPx = 0.0))
             fatalHandler = { fatal += it }
         }
         val activity = launch()
@@ -250,7 +250,7 @@ class SkydiveGuardTest {
     fun `fast injected key presses are detected and blocked keys are swallowed`() {
         val handled = mutableListOf<SkydiveDetectedException>()
         AntiSkydive.onSkydive { handled += it }
-        val g = newGuard { block = true; detectors = listOf(Detectors.minInterval()) }
+        val g = newGuard { block = true; detectors = listOf(Detectors.minInterval(sameSpotPx = 0.0)) }
         val activity = launch()
         val decor = activity.window.decorView
         var t = 20_000L
@@ -352,7 +352,7 @@ class SkydiveGuardTest {
     fun `stop passes input through and start resumes`() {
         val handled = mutableListOf<SkydiveDetectedException>()
         AntiSkydive.onSkydive { handled += it }
-        val g = newGuard { detectors = listOf(Detectors.minInterval()) }
+        val g = newGuard { detectors = listOf(Detectors.minInterval(sameSpotPx = 0.0)) }
         val activity = launch()
         g.stop()
         var t = 20_000L
