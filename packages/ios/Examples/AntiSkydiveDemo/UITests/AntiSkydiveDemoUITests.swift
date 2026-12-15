@@ -59,14 +59,19 @@ final class AntiSkydiveDemoUITests: XCTestCase {
     }
 
     func testFastSyntheticTouchesAreDetected() throws {
-        // 20 real HID touches 25 ms apart (10 ms each) on the button: an agent-speed tap burst.
+        // 20 real HID touches 25 ms apart (10 ms each), hopping between two spots of the button
+        // row: an agent working through targets at ~16x human speed. Hammering one spot would be
+        // exempt from minInterval (sameSpotPx), as it is for humans.
         let frame = app.buttons["human-button"].frame
-        let center = CGPoint(x: frame.midX, y: frame.midY)
-        try TouchSynthesizer.tapBurst(at: center, count: 20, intervalSeconds: 0.025, holdSeconds: 0.010)
+        let spots = [
+            CGPoint(x: frame.minX + frame.width * 0.2, y: frame.midY),
+            CGPoint(x: frame.minX + frame.width * 0.8, y: frame.midY),
+        ]
+        XCTAssertGreaterThan(spots[1].x - spots[0].x, 24, "button too narrow: \(frame)")
+        try TouchSynthesizer.tapBurst(at: spots, count: 20, intervalSeconds: 0.025, holdSeconds: 0.010)
         waitForDetection()
-        let last = lastDetection
-        XCTAssertTrue(last.contains("minInterval") || last.contains("rateWindow"), state)
-        XCTAssertTrue(last.contains("touch") || last.contains("click"), state)
+        XCTAssertTrue(lastDetection.contains("minInterval"), state)
+        XCTAssertTrue(lastDetection.contains("touch"), state)
     }
 
     func testProgrammaticControlTapsAreDetected() {
@@ -90,13 +95,15 @@ enum TouchSynthesizer {
     private typealias LiftUp = @convention(c) (AnyObject, Selector, Double) -> Void
     private typealias Synthesize = @convention(c) (AnyObject, Selector, OpaquePointer?) -> Bool
 
-    static func tapBurst(at point: CGPoint, count: Int, intervalSeconds: Double, holdSeconds: Double) throws {
+    /// `count` taps, cycling through `points`, one every `intervalSeconds`, each held `holdSeconds`.
+    static func tapBurst(at points: [CGPoint], count: Int, intervalSeconds: Double, holdSeconds: Double) throws {
         let record = try make("XCSynthesizedEventRecord", "initWithName:interfaceOrientation:") { (imp, obj, sel) in
             unsafeBitCast(imp, to: InitRecord.self)(obj, sel, "anti-skydive burst" as NSString, 1) // portrait
         }
         let liftSel = NSSelectorFromString("liftUpAtOffset:")
         for i in 0..<count {
             let offset = Double(i) * intervalSeconds
+            let point = points[i % points.count]
             let path = try make("XCPointerEventPath", "initForTouchAtPoint:offset:") { (imp, obj, sel) in
                 unsafeBitCast(imp, to: InitPath.self)(obj, sel, point, offset)
             }
