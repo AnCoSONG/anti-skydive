@@ -35,6 +35,11 @@ public struct GuardOptions {
     public var detectors: [any Detector]?
     /// Extra detectors appended to the defaults (ignored when ``detectors`` is set).
     public var extraDetectors: [any Detector]
+    /// Max sustained multiple of typical human speed; every default speed threshold derives
+    /// from it. Default `3`. Lower it (e.g. `2`) for high-value flows, raise it for games.
+    public var maxSpeedup: Double
+    /// Per-kind human baselines (ms) overriding ``Detectors/humanBaselineMs``.
+    public var baselineMs: KindTable<Double>?
     /// A finding fires when `score >= threshold`. Default `0.8`.
     public var threshold: Double
     /// Max samples kept. Default `512`.
@@ -79,6 +84,8 @@ public struct GuardOptions {
     public init(
         detectors: [any Detector]? = nil,
         extraDetectors: [any Detector] = [],
+        maxSpeedup: Double = Detectors.defaultMaxSpeedup,
+        baselineMs: KindTable<Double>? = nil,
         threshold: Double = 0.8,
         historySize: Int = 512,
         historyMs: Double = 10_000,
@@ -98,6 +105,8 @@ public struct GuardOptions {
     ) {
         self.detectors = detectors
         self.extraDetectors = extraDetectors
+        self.maxSpeedup = maxSpeedup
+        self.baselineMs = baselineMs
         self.threshold = threshold
         self.historySize = historySize
         self.historyMs = historyMs
@@ -120,6 +129,8 @@ public struct GuardOptions {
         AnalyzerOptions(
             detectors: detectors,
             extraDetectors: extraDetectors,
+            maxSpeedup: maxSpeedup,
+            baselineMs: baselineMs,
             threshold: threshold,
             historySize: historySize,
             historyMs: historyMs,

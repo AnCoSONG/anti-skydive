@@ -13,8 +13,9 @@ AntiSkydive.onSkydive { error in
     print(error.detector, error.reason, error.speedup ?? 0)
 }
 
-let analyzer = SkydiveAnalyzer()
-for t in stride(from: 0.0, through: 30, by: 10) {
+// Input sustained faster than 3x a typical human is superhuman (`maxSpeedup`, default 3).
+let analyzer = SkydiveAnalyzer(AnalyzerOptions(maxSpeedup: 3))
+for t in stride(from: 0.0, through: 40, by: 10) {
     if let error = analyzer.feed(InputSample(kind: .click, t: t)) {
         try AntiSkydive.dispatch(error, options: DispatchOptions(mode: .event))
     }
@@ -50,6 +51,7 @@ Apps normally import the `AntiSkydive` product instead, which re-exports this mo
 - ``Detectors``
 - ``RateWindowDetector``
 - ``MinIntervalDetector``
+- ``FittsLawDetector``
 - ``TimingRegularityDetector``
 - ``PointerTeleportDetector``
 - ``PointerPathDetector``

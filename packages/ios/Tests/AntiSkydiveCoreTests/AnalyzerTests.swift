@@ -29,7 +29,7 @@ final class AnalyzerTests: XCTestCase {
 
     func testSupportsCustomDetectorsViaExtraDetectors() {
         let analyzer = SkydiveAnalyzer(AnalyzerOptions(extraDetectors: [NoPasteDetector()]))
-        XCTAssertEqual(analyzer.detectors.count, 6)
+        XCTAssertEqual(analyzer.detectors.count, 7)
         XCTAssertEqual(analyzer.feed(InputSample(kind: .custom, t: 0, target: "paste"))?.detector, "noPaste")
     }
 
@@ -41,8 +41,19 @@ final class AnalyzerTests: XCTestCase {
     func testDefaultDetectorOrder() {
         XCTAssertEqual(
             SkydiveAnalyzer().detectors.map(\.name),
-            ["rateWindow", "minInterval", "timingRegularity", "pointerTeleport", "pointerPath"]
+            ["rateWindow", "minInterval", "fittsLaw", "timingRegularity", "pointerTeleport", "pointerPath"]
         )
+    }
+
+    func testMaxSpeedupAndBaselinesFlowIntoDefaultDetectors() {
+        let keys = (0..<6).map { InputSample(kind: .keydown, t: Double($0) * 100) }
+        XCTAssertEqual(SkydiveAnalyzer().maxSpeedup, 3)
+        XCTAssertTrue(keys.compactMap(SkydiveAnalyzer().feed).isEmpty)
+        let strict = SkydiveAnalyzer(AnalyzerOptions(maxSpeedup: 1.5))
+        XCTAssertEqual(strict.maxSpeedup, 1.5)
+        XCTAssertEqual(keys.compactMap(strict.feed).first?.detector, "minInterval")
+        let slowTypist = SkydiveAnalyzer(AnalyzerOptions(baselineMs: [.keydown: 400]))
+        XCTAssertEqual(keys.compactMap(slowTypist.feed).first?.detector, "minInterval")
     }
 
     func testBoundsHistoryAndSupportsReset() {
@@ -86,7 +97,8 @@ final class AnalyzerTests: XCTestCase {
         XCTAssertNoThrow(try analyzer.check(click(0)))
         XCTAssertNoThrow(try analyzer.check(click(5)))
         XCTAssertNoThrow(try analyzer.check(click(10)))
-        XCTAssertThrowsError(try analyzer.check(click(15))) { error in
+        XCTAssertNoThrow(try analyzer.check(click(15)))
+        XCTAssertThrowsError(try analyzer.check(click(20))) { error in
             XCTAssertTrue(isSkydiveError(error))
             XCTAssertEqual((error as? SkydiveDetectedError)?.code, "SKYDIVE_DETECTED")
         }
@@ -106,7 +118,7 @@ final class AnalyzerTests: XCTestCase {
     func testErrorRoundTripsThroughCodable() throws {
         let analyzer = SkydiveAnalyzer(detectors: [MinIntervalDetector()])
         var error: SkydiveDetectedError?
-        for t in [0.0, 10, 20, 30] { error = analyzer.feed(click(t)) ?? error }
+        for t in [0.0, 10, 20, 30, 40] { error = analyzer.feed(click(t)) ?? error }
         let original = try XCTUnwrap(error)
         let decoded = try JSONDecoder().decode(SkydiveDetectedError.self, from: original.jsonData())
         XCTAssertEqual(decoded.message, original.message)

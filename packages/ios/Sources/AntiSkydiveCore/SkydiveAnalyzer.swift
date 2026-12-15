@@ -6,6 +6,12 @@ public struct AnalyzerOptions {
     public var detectors: [any Detector]?
     /// Extra detectors appended to the defaults (ignored when ``detectors`` is set).
     public var extraDetectors: [any Detector]
+    /// Max sustained multiple of typical human speed before input counts as superhuman. Every
+    /// default speed threshold derives from it. Default `3`. Ignored when ``detectors`` is set
+    /// (pass `maxSpeedup` to each detector instead).
+    public var maxSpeedup: Double
+    /// Per-kind human baselines (ms) overriding ``Detectors/humanBaselineMs``.
+    public var baselineMs: KindTable<Double>?
     /// A finding fires when `score >= threshold`. Default `0.8`.
     public var threshold: Double
     /// Max samples kept in memory. Default `512`.
@@ -18,6 +24,8 @@ public struct AnalyzerOptions {
     public init(
         detectors: [any Detector]? = nil,
         extraDetectors: [any Detector] = [],
+        maxSpeedup: Double = Detectors.defaultMaxSpeedup,
+        baselineMs: KindTable<Double>? = nil,
         threshold: Double = 0.8,
         historySize: Int = 512,
         historyMs: Double = 10_000,
@@ -25,6 +33,8 @@ public struct AnalyzerOptions {
     ) {
         self.detectors = detectors
         self.extraDetectors = extraDetectors
+        self.maxSpeedup = maxSpeedup
+        self.baselineMs = baselineMs
         self.threshold = threshold
         self.historySize = historySize
         self.historyMs = historyMs
@@ -46,6 +56,7 @@ public struct AnalyzerOptions {
 public final class SkydiveAnalyzer: @unchecked Sendable {
     public let detectors: [any Detector]
     public let threshold: Double
+    public let maxSpeedup: Double
     public let options: AnalyzerOptions
 
     private let storage = HistoryStorage()
@@ -53,7 +64,9 @@ public final class SkydiveAnalyzer: @unchecked Sendable {
 
     public init(_ options: AnalyzerOptions = AnalyzerOptions()) {
         self.options = options
-        self.detectors = options.detectors ?? (Detectors.defaults() + options.extraDetectors)
+        self.maxSpeedup = options.maxSpeedup
+        self.detectors = options.detectors
+            ?? (Detectors.defaults(maxSpeedup: options.maxSpeedup, baselineMs: options.baselineMs) + options.extraDetectors)
         self.threshold = options.threshold
     }
 

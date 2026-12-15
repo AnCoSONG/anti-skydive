@@ -8,7 +8,7 @@ private final class Clock {
 }
 
 private func makeGuard(_ clock: Clock, _ configure: (inout GuardOptions) -> Void = { _ in }) -> SkydiveGuard {
-    var options = GuardOptions(detectors: [MinIntervalDetector()], autoStart: false, now: { clock.t })
+    var options = GuardOptions(detectors: [MinIntervalDetector(sameSpotPx: 0)], autoStart: false, now: { clock.t })
     configure(&options)
     return SkydiveGuard(options)
 }
@@ -48,7 +48,7 @@ final class SkydiveGuardTests: XCTestCase {
             $0.mode = .throw
             $0.fatalHandler = { fatal = $0 }
         }
-        for _ in 0..<4 {
+        for _ in 0..<5 {
             clock.tick(5)
             skydiveGuard.record(.click)
         }
@@ -112,11 +112,11 @@ final class SkydiveGuardTests: XCTestCase {
             clock.tick(10)
             if !skydiveGuard.handleNative(InputSample(kind: .click, t: clock.t)) { delivered += 1 }
         }
-        for _ in 0..<4 { nativeClick() }
-        XCTAssertEqual(delivered, 3)
+        for _ in 0..<5 { nativeClick() }
+        XCTAssertEqual(delivered, 4)
         clock.tick(300)
         nativeClick()
-        XCTAssertEqual(delivered, 3)
+        XCTAssertEqual(delivered, 4)
         XCTAssertTrue(skydiveGuard.blocking)
         XCTAssertFalse(skydiveGuard.handleNative(InputSample(kind: .pointermove, t: clock.t, x: 1, y: 1)), "moves are never blocked")
         clock.tick(600)
@@ -167,7 +167,7 @@ final class SkydiveGuardTests: XCTestCase {
         var order: [String] = []
         AntiSkydive.onSkydive { _ in order.append("global") }
         let skydiveGuard = makeGuard(clock) { $0.onDetect = { _ in order.append("local") } }
-        for _ in 0..<4 {
+        for _ in 0..<5 {
             clock.tick(5)
             skydiveGuard.record(.click)
         }
@@ -224,6 +224,23 @@ final class SkydiveGuardTests: XCTestCase {
         }
         XCTAssertEqual(handled.count, 1)
         XCTAssertGreaterThan(handled.first?.speedup ?? 0, 20)
+    }
+
+    func testMaxSpeedupOptionReachesTheAnalyzer() {
+        let clock = Clock()
+        let relaxed = SkydiveGuard(GuardOptions(maxSpeedup: 10, autoStart: false, now: { clock.t }))
+        XCTAssertEqual(relaxed.analyzer.maxSpeedup, 10)
+        // Taps hopping between two targets every 50 ms: 8x human, allowed at 10x, flagged at 3x.
+        let strict = SkydiveGuard(GuardOptions(autoStart: false, now: { clock.t }))
+        var relaxedHits = 0, strictHits = 0
+        for i in 0..<6 {
+            clock.tick(50)
+            let x = Double(i % 2) * 150
+            if relaxed.record(.touch, x: x, y: 300, pointerType: "touch") != nil { relaxedHits += 1 }
+            if strict.record(.touch, x: x, y: 300, pointerType: "touch") != nil { strictHits += 1 }
+        }
+        XCTAssertEqual(relaxedHits, 0)
+        XCTAssertGreaterThan(strictHits, 0)
     }
 
     func testConcurrentRecordingIsSafe() {

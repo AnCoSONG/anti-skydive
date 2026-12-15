@@ -46,7 +46,7 @@ final class DetectorTests: XCTestCase {
         let analyzer = SkydiveAnalyzer(detectors: [RateWindowDetector(maxEvents: KindTable(fallback: 3))])
         let results = (0..<4).map { analyzer.feed(InputSample(kind: .scroll, t: Double($0) * 10)) }
         XCTAssertEqual(results[3]?.detector, "rateWindow")
-        XCTAssertEqual(results[3]?.reason, "4 scroll events in 1000ms (max 3)")
+        XCTAssertEqual(results[3]?.reason, "4 scroll events in 2000ms (max 3)")
     }
 
     // MARK: minInterval
@@ -72,8 +72,80 @@ final class DetectorTests: XCTestCase {
         let analyzer = SkydiveAnalyzer(detectors: [MinIntervalDetector()])
         for i in 0..<10 {
             let kind: InputKind = i % 2 == 0 ? .touch : .click
-            XCTAssertNil(analyzer.feed(InputSample(kind: kind, t: Double(i) * 50)))
+            XCTAssertNil(analyzer.feed(InputSample(kind: kind, t: Double(i) * 80)))
         }
+    }
+
+    func testMinIntervalExemptsSameSpotTouchesButNotSpreadOutTaps() {
+        // iOS maps the pointer rule to touches: hammering one button is human, hopping between
+        // targets every 50 ms is not.
+        let sameSpot = SkydiveAnalyzer(detectors: [MinIntervalDetector()])
+        for i in 0..<10 {
+            XCTAssertNil(sameSpot.feed(InputSample(kind: .touch, t: Double(i) * 50, x: 200 + Double(i % 3) * 5, y: 400, pointerType: "touch")))
+        }
+        let spread = SkydiveAnalyzer(detectors: [MinIntervalDetector()])
+        let results = (0..<5).map { spread.feed(InputSample(kind: .touch, t: Double($0) * 50, x: Double($0 % 2) * 120, y: 400, pointerType: "touch")) }
+        XCTAssertTrue(results[0..<4].allSatisfy { $0 == nil })
+        XCTAssertEqual(results[4]?.detector, "minInterval")
+        XCTAssertEqual(results[4]?.reason, "4 consecutive touch intervals below 133ms (median 50.0ms)")
+    }
+
+    func testMinIntervalSameSpotPxZeroDisablesExemption() {
+        let analyzer = SkydiveAnalyzer(detectors: [MinIntervalDetector(sameSpotPx: 0)])
+        let results = (0..<5).map { analyzer.feed(click(Double($0) * 20, x: 100, y: 100)) }
+        XCTAssertEqual(results[4]?.detector, "minInterval")
+    }
+
+    func testDerivedLimitsAtDefaultMaxSpeedup() {
+        let min = MinIntervalDetector()
+        XCTAssertEqual(min.limit(for: .click) ?? 0, 133.33, accuracy: 0.01)
+        XCTAssertEqual(min.limit(for: .keydown), 60)
+        XCTAssertEqual(min.limit(for: .input), 60)
+        XCTAssertEqual(min.limit(for: .submit), 1000)
+        XCTAssertEqual(min.limit(for: .navigation), 500)
+        XCTAssertNil(min.limit(for: .pointermove))
+        XCTAssertNil(min.limit(for: .scroll))
+        XCTAssertNil(min.limit(for: .custom))
+
+        let rate = RateWindowDetector()
+        XCTAssertEqual(rate.limit(for: .click), 30)
+        XCTAssertEqual(rate.limit(for: .touch), 30)
+        XCTAssertEqual(rate.limit(for: .keydown), 34)
+        XCTAssertEqual(rate.limit(for: .input), 34)
+        XCTAssertEqual(rate.limit(for: .submit), 2)
+        XCTAssertEqual(rate.limit(for: .navigation), 4)
+        XCTAssertNil(rate.limit(for: .pointermove))
+        // The pointer ceiling is physiological, not relative to maxSpeedup.
+        XCTAssertEqual(RateWindowDetector(maxSpeedup: 10).limit(for: .click), 30)
+        XCTAssertEqual(RateWindowDetector(maxSpeedup: 10).limit(for: .keydown), 112)
+        // Non-positive maxSpeedup falls back to 3.
+        XCTAssertEqual(MinIntervalDetector(maxSpeedup: 0).limit(for: .keydown), 60)
+    }
+
+    func testRateWindowCatchesSameSpotTapSpamAbove15PerSecond() {
+        let analyzer = SkydiveAnalyzer(detectors: [RateWindowDetector()])
+        let results = (0..<31).map { analyzer.feed(InputSample(kind: .touch, t: Double($0) * 50, x: 200, y: 400, pointerType: "touch")) }
+        XCTAssertTrue(results[0..<30].allSatisfy { $0 == nil })
+        XCTAssertEqual(results[30]?.reason, "31 touch events in 2000ms (max 30)")
+    }
+
+    // MARK: fittsLaw
+
+    func testFittsLawSkipsTouch() {
+        let analyzer = SkydiveAnalyzer(detectors: [FittsLawDetector()])
+        let points: [(Double, Double)] = [(50, 50), (600, 400), (50, 400), (600, 50)]
+        for (i, p) in points.enumerated() {
+            XCTAssertNil(analyzer.feed(click(Double(i) * 60, x: p.0, y: p.1, pointerType: "touch")))
+        }
+    }
+
+    func testFittsLawReason() {
+        let analyzer = SkydiveAnalyzer(detectors: [FittsLawDetector()])
+        let points: [(Double, Double)] = [(50, 50), (600, 400), (50, 400)]
+        var error: SkydiveDetectedError?
+        for (i, p) in points.enumerated() { error = analyzer.feed(click(Double(i) * 120, x: p.0, y: p.1, pointerType: "mouse")) }
+        let reason = try? XCTUnwrap(error?.reason)
+        XCTAssertTrue(reason?.hasPrefix("2 click-to-click moves faster than Fitts' law allows at 3x human (~") ?? false, reason ?? "nil")
     }
 
     // MARK: timingRegularity
@@ -116,6 +188,31 @@ final class DetectorTests: XCTestCase {
         let error = analyzer.feed(click(5, x: 300, y: 400, pointerType: "mouse"))
         XCTAssertEqual(error?.reason, "pointer jumped 500px in 5.0ms without moving (100.0 px/ms)")
         XCTAssertEqual(error?.score, 1)
+    }
+
+    func testPointerTeleportResetForgetsJumps() {
+        let analyzer = SkydiveAnalyzer(detectors: [PointerTeleportDetector()])
+        _ = analyzer.feed(InputSample(kind: .pointermove, t: 0, x: 10, y: 10))
+        XCTAssertNil(analyzer.feed(InputSample(kind: .pointermove, t: 500, x: 500, y: 300)))
+        analyzer.reset()
+        _ = analyzer.feed(InputSample(kind: .pointermove, t: 600, x: 500, y: 300))
+        XCTAssertNil(analyzer.feed(InputSample(kind: .pointermove, t: 1100, x: 60, y: 420)))
+        XCTAssertEqual(analyzer.feed(InputSample(kind: .pointermove, t: 1600, x: 500, y: 300))?.reason,
+                       "pointer jumped 456px in a single event (2 jumps in 10s)")
+    }
+
+    func testPointerTeleportJumpsExpireAfterJumpWindow() {
+        let analyzer = SkydiveAnalyzer(AnalyzerOptions(detectors: [PointerTeleportDetector()], historyMs: 60_000))
+        _ = analyzer.feed(InputSample(kind: .pointermove, t: 0, x: 10, y: 10))
+        XCTAssertNil(analyzer.feed(InputSample(kind: .pointermove, t: 500, x: 500, y: 300)))
+        XCTAssertNil(analyzer.feed(InputSample(kind: .pointermove, t: 11_000, x: 60, y: 420)))
+    }
+
+    func testPointerTeleportIgnoresTouchMoves() {
+        let analyzer = SkydiveAnalyzer(detectors: [PointerTeleportDetector()])
+        for i in 0..<6 {
+            XCTAssertNil(analyzer.feed(InputSample(kind: .pointermove, t: Double(i) * 300, x: Double(i % 2) * 500, y: 0, pointerType: "touch")))
+        }
     }
 
     // MARK: pointerPath
