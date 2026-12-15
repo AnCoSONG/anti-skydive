@@ -16,18 +16,22 @@ final class AntiSkydiveDemoUITests: XCTestCase {
     private var handlerCount: String { app.staticTexts["handler-count"].label }
     private var modifierCount: String { app.staticTexts["modifier-count"].label }
     private var lastDetection: String { app.staticTexts["last-detection"].label }
+    private var diagnostics: String { app.staticTexts["diag"].label }
+    private var state: String { "\(handlerCount); \(modifierCount); \(lastDetection); \(diagnostics)" }
+
+    private func logState(_ step: String) {
+        print("DIAG \(name) \(step): \(state)")
+    }
 
     private func waitForDetection(file: StaticString = #filePath, line: UInt = #line) {
-        // The modifier is fed through `receive(on: main)`, so it may update after the global handler.
         let expectations = [("handler-count", "handler detections: 0"), ("modifier-count", "modifier detections: 0")]
             .map { id, zero in
                 XCTNSPredicateExpectation(predicate: NSPredicate(format: "label != %@", zero),
                                           object: app.staticTexts[id])
             }
         let result = XCTWaiter().wait(for: expectations, timeout: 10)
-        XCTAssertEqual(result, .completed,
-                       "no detection; \(handlerCount); \(modifierCount); last: \(lastDetection)",
-                       file: file, line: line)
+        logState("after wait")
+        XCTAssertEqual(result, .completed, "no detection; \(state)", file: file, line: line)
     }
 
     func testHumanPacedTapsAreNotFlagged() {
@@ -36,24 +40,96 @@ final class AntiSkydiveDemoUITests: XCTestCase {
             button.tap()
             Thread.sleep(forTimeInterval: pause)
         }
+        logState("human taps")
         XCTAssertEqual(button.label, "Tap me (8)", "all human taps must reach the app")
-        XCTAssertEqual(handlerCount, "handler detections: 0", "last: \(lastDetection)")
+        XCTAssertEqual(handlerCount, "handler detections: 0", state)
         XCTAssertEqual(modifierCount, "modifier detections: 0")
     }
 
-    func testFastSyntheticTouchesAreDetected() {
-        // Synthesized multi-tap gestures (XCTest caps one gesture at 10 taps) at machine cadence.
+    /// Not an assertion on detection: records the cadence XCUITest's own tap APIs produce, so the
+    /// fast-touch test below can be reasoned about.
+    func testMeasureXCUITestTapCadence() {
         let button = app.buttons["human-button"]
-        for _ in 0..<3 {
-            button.tap(withNumberOfTaps: 10, numberOfTouches: 1)
-        }
+        button.tap(withNumberOfTaps: 10, numberOfTouches: 1)
+        Thread.sleep(forTimeInterval: 0.5)
+        logState("tap(withNumberOfTaps: 10)")
+        for _ in 0..<5 { button.tap() }
+        Thread.sleep(forTimeInterval: 0.5)
+        logState("5 x tap()")
+    }
+
+    func testFastSyntheticTouchesAreDetected() throws {
+        // 20 real HID touches 25 ms apart (10 ms each) on the button: an agent-speed tap burst.
+        let frame = app.buttons["human-button"].frame
+        let center = CGPoint(x: frame.midX, y: frame.midY)
+        try TouchSynthesizer.tapBurst(at: center, count: 20, intervalSeconds: 0.025, holdSeconds: 0.010)
         waitForDetection()
+        let last = lastDetection
+        XCTAssertTrue(last.contains("minInterval") || last.contains("rateWindow"), state)
+        XCTAssertTrue(last.contains("touch") || last.contains("click"), state)
     }
 
     func testProgrammaticControlTapsAreDetected() {
         // `UIButton.sendActions(for: .touchUpInside)` every 15 ms, observed through the UIControl hook.
         app.buttons["agent-programmatic"].tap()
         waitForDetection()
-        XCTAssertTrue(lastDetection.contains("click"), "last: \(lastDetection)")
+        XCTAssertTrue(lastDetection.contains("click"), state)
+    }
+}
+
+/// Real touches at precise offsets through XCTest's event synthesizer (`XCSynthesizedEventRecord`
+/// with one `XCPointerEventPath` per touch). These are the classes behind `XCUIElement.tap()`,
+/// but XCTest has no public API to schedule touches closer together than its own gestures do.
+enum TouchSynthesizer {
+    struct Unavailable: Error, CustomStringConvertible {
+        let description: String
+    }
+
+    private typealias InitPath = @convention(c) (UnsafeRawPointer, Selector, CGPoint, Double) -> UnsafeRawPointer?
+    private typealias InitRecord = @convention(c) (UnsafeRawPointer, Selector, NSString, Int) -> UnsafeRawPointer?
+    private typealias LiftUp = @convention(c) (AnyObject, Selector, Double) -> Void
+    private typealias Synthesize = @convention(c) (AnyObject, Selector, OpaquePointer?) -> Bool
+
+    static func tapBurst(at point: CGPoint, count: Int, intervalSeconds: Double, holdSeconds: Double) throws {
+        let record = try make("XCSynthesizedEventRecord", "initWithName:interfaceOrientation:") { (imp, obj, sel) in
+            unsafeBitCast(imp, to: InitRecord.self)(obj, sel, "anti-skydive burst" as NSString, 1) // portrait
+        }
+        let liftSel = NSSelectorFromString("liftUpAtOffset:")
+        for i in 0..<count {
+            let offset = Double(i) * intervalSeconds
+            let path = try make("XCPointerEventPath", "initForTouchAtPoint:offset:") { (imp, obj, sel) in
+                unsafeBitCast(imp, to: InitPath.self)(obj, sel, point, offset)
+            }
+            guard let lift = path.method(for: liftSel) else { throw Unavailable(description: "liftUpAtOffset: missing") }
+            unsafeBitCast(lift, to: LiftUp.self)(path, liftSel, offset + holdSeconds)
+            _ = record.perform(NSSelectorFromString("addPointerEventPath:"), with: path)
+        }
+        let synthSel = NSSelectorFromString("synthesizeWithError:")
+        guard let synth = record.method(for: synthSel) else { throw Unavailable(description: "synthesizeWithError: missing") }
+        guard unsafeBitCast(synth, to: Synthesize.self)(record, synthSel, nil) else {
+            throw Unavailable(description: "synthesizeWithError: returned NO")
+        }
+    }
+
+    /// `[[cls alloc] init…]` with balanced ownership: `init…` consumes the `alloc` reference and
+    /// returns a +1 reference.
+    private static func make(
+        _ className: String, _ initName: String,
+        _ call: (IMP, UnsafeRawPointer, Selector) -> UnsafeRawPointer?
+    ) throws -> NSObject {
+        guard let cls = NSClassFromString(className) as? NSObject.Type else {
+            throw Unavailable(description: "\(className) not found")
+        }
+        let initSel = NSSelectorFromString(initName)
+        guard let imp = cls.instanceMethod(for: initSel) else { throw Unavailable(description: "\(className) \(initName) missing") }
+        guard let allocated = (cls as AnyObject).perform(NSSelectorFromString("alloc")) else {
+            throw Unavailable(description: "\(className) alloc failed")
+        }
+        guard let raw = call(imp, UnsafeRawPointer(allocated.toOpaque()), initSel),
+            let object = Unmanaged<AnyObject>.fromOpaque(raw).takeRetainedValue() as? NSObject
+        else {
+            throw Unavailable(description: "\(className) \(initName) returned nil")
+        }
+        return object
     }
 }

@@ -1,6 +1,9 @@
 import AntiSkydiveCore
 import Foundation
 import XCTest
+#if canImport(Combine)
+import Combine
+#endif
 
 private struct Boom: Error {}
 
@@ -128,4 +131,30 @@ final class GlobalHandlerTests: XCTestCase {
         XCTAssertGreaterThan(total, 0)
         XCTAssertEqual(AntiSkydive.handlerCount, 8)
     }
+
+    #if canImport(Combine)
+    func testCombinePublisherReceivesDetections() {
+        var received: [String?] = []
+        let subscription = AntiSkydive.publisher.sink { received.append($0.source) }
+        AntiSkydive.emit(sampleError(source: "combine"))
+        XCTAssertEqual(received, ["combine"])
+        subscription.cancel()
+        AntiSkydive.emit(sampleError(source: "after-cancel"))
+        XCTAssertEqual(received, ["combine"])
+    }
+
+    func testCombinePublisherOnMainQueueReceivesDetections() {
+        let delivered = expectation(description: "delivered on main")
+        let subscription = AntiSkydive.publisher
+            .receive(on: DispatchQueue.main)
+            .sink {
+                XCTAssertTrue(Thread.isMainThread)
+                XCTAssertEqual($0.source, "main")
+                delivered.fulfill()
+            }
+        DispatchQueue.global().async { AntiSkydive.emit(sampleError(source: "main")) }
+        wait(for: [delivered], timeout: 2)
+        subscription.cancel()
+    }
+    #endif
 }
