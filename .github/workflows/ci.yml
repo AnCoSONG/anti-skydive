@@ -78,6 +78,7 @@ jobs:
           # Each line runs with sh (no pipefail/PIPESTATUS). Clear keyguard and system dialogs so
           # injected taps land on the test activity.
           script: |
+            sleep 20
             adb shell settings put global hide_error_dialogs 1 || true
             adb shell wm dismiss-keyguard || true
             adb shell input keyevent 82 || true

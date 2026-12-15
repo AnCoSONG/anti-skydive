@@ -1,6 +1,7 @@
 package dev.antiskydive.android.test
 
 import android.app.Application
+import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.view.InputDevice
 import android.view.MotionEvent
@@ -24,6 +25,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.After
+import org.junit.Before
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -66,23 +68,50 @@ class OnDeviceGuardTest {
             x = loc[0] + it.button.width / 2f
             y = loc[1] + it.button.height / 2f
         }
-        // Injection only targets our own windows: wait until the activity really owns input focus.
-        val deadline = SystemClock.uptimeMillis() + 15_000
+        // Injection only targets our own windows: wait until the activity really owns input focus,
+        // closing system dialogs (e.g. "System UI isn't responding" on slow emulators) meanwhile.
+        val deadline = SystemClock.uptimeMillis() + 30_000
         var focused = false
+        var attempt = 0
         while (!focused && SystemClock.uptimeMillis() < deadline) {
             instrumentation.waitForIdleSync()
             scenario.onActivity { focused = it.hasWindowFocus() }
-            if (!focused) SystemClock.sleep(100)
+            if (!focused) {
+                if (attempt++ % 20 == 0) clearSystemUi()
+                SystemClock.sleep(100)
+            }
         }
-        assertTrue("TapActivity never got window focus", focused)
+        assertTrue("TapActivity never got window focus. ${focusDump()}", focused)
         return Target(scenario, activity!!, x, y)
+    }
+
+    @Before
+    fun clearSystemUi() {
+        shell("am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS")
+        shell("wm dismiss-keyguard")
+    }
+
+    private fun shell(command: String): String {
+        val pfd = instrumentation.uiAutomation.executeShellCommand(command)
+        return ParcelFileDescriptor.AutoCloseInputStream(pfd).use { it.readBytes().toString(Charsets.UTF_8) }
+    }
+
+    private fun focusDump(): String =
+        shell("dumpsys window windows").lines()
+            .filter { "mCurrentFocus" in it || "mFocusedApp" in it || "mFocusedWindow" in it }
+            .joinToString(" | ") { it.trim() }
     }
 
     private fun inject(action: Int, downTime: Long, eventTime: Long, x: Float, y: Float) {
         val ev = MotionEvent.obtain(downTime, eventTime, action, x, y, 0)
         ev.source = InputDevice.SOURCE_TOUCHSCREEN
-        instrumentation.sendPointerSync(ev)
-        ev.recycle()
+        try {
+            instrumentation.sendPointerSync(ev)
+        } catch (e: SecurityException) {
+            throw AssertionError("tap at ($x, $y) hit another app's window. ${focusDump()}", e)
+        } finally {
+            ev.recycle()
+        }
     }
 
     @Test
