@@ -79,6 +79,42 @@ public final class ShopApp extends Application {
 
 在 manifest 中注册 `Application` 类（`android:name=".ShopApp"`）就完成了：每个 Activity 的窗口从 `onCreate` 起都会被观察。开启 `block = true` 后，触发检测的那次输入以及之后 `blockForMs`（2 秒）内的所有操作都会被拦截。
 
+### 设置速度上限：`maxSpeedup`
+
+"多快算太快"由一个选项决定：当输入**持续**快于普通人做同样操作的 `maxSpeedup` 倍时，就判定为超人速度。默认值为 **3**。
+
+::: code-group
+
+```kotlin [Kotlin]
+AntiSkydive.install(this) {
+    maxSpeedup = 2.0                                  // 更严格，例如支付流程
+    baselineMs = mapOf(InputKind.TOUCH to 600.0)      // 可选：你的用户点击比一般人慢
+}
+```
+
+```java [Java]
+SkydiveGuardOptions options = new SkydiveGuardOptions();
+options.setMaxSpeedup(2.0);
+SkydiveGuard.installGlobal(this, options);
+```
+
+:::
+
+默认检测器的所有速度阈值都等于 `baseline / maxSpeedup`，其中按类型的人类基准值见 `Detectors.HUMAN_BASELINE_MS`：
+
+| 类型 | 人类基准 | 3× 时的上限（默认） | 2× 时的上限 |
+| --- | --- | --- | --- |
+| `touch` / `click` / `pointerdown` | 400 ms | 133 ms | 200 ms |
+| `keydown` / `input` | 180 ms | 60 ms | 90 ms |
+| `submit` | 3000 ms | 1000 ms | 1500 ms |
+| `navigation` | 1500 ms | 500 ms | 750 ms |
+
+- **为什么是 3。** 熟练的重度用户大约是普通节奏的 1.5–2 倍，3 倍不会误伤他们。Agent 宣传的速度是 10–50 倍，即使刻意"拟人化"放慢到 3–5 倍也会被识别。高价值流程可以调低，游戏可以调高。
+- **同一位置连点单独处理。** 狂点同一个按钮是人类行为，所以 `minInterval` 会豁免彼此相距不到 24 px 的点击。`rateWindow` 仍然对指针输入施加绝对上限：**每秒 15 次**（2 秒 30 次），不随 `maxSpeedup` 缩放。
+- **并非只看速度。** `timingRegularity`、`pointerTeleport`、`pointerPath` 和 `syntheticEvents` 不受 `maxSpeedup` 影响。
+- 每个错误上的 `speedup` 都是 `基准 / 实测间隔`，所以 `maxSpeedup = 3` 的含义就是"`speedup` 持续超过 3 时触发"。
+- `maxSpeedup` 和 `baselineMs` 用于构建默认检测器。传入 `detectors` 时，请把 `maxSpeedup` 分别传给各个工厂方法。
+
 ### 观察哪些输入
 
 | 原生输入 | 样本 | 说明 |
@@ -185,6 +221,8 @@ guard.isAttached(view)
 | 选项 | 默认值 | 含义 |
 | --- | --- | --- |
 | `mode` | `SkydiveMode.EVENT` | `EVENT`、`THROW` 或 `REPORT`，见[模式](#模式) |
+| `maxSpeedup` | `3.0` | 允许持续达到的普通人速度倍数，见 [`maxSpeedup`](#设置速度上限-maxspeedup) |
+| `baselineMs` | `emptyMap()` | 按类型覆盖 `Detectors.HUMAN_BASELINE_MS` 的人类基准（ms） |
 | `threshold` | `0.8` | finding 的 `score >= threshold` 时触发 |
 | `historySize` / `historyMs` | `512` / `10000` | 保留的样本 |
 | `cooldownMs` | `1000` | 两次分发之间的最小间隔 |
@@ -212,7 +250,8 @@ guard.isAttached(view)
 ### `SkydiveAnalyzer`（纯引擎）
 
 ```kotlin
-val analyzer = SkydiveAnalyzer(AnalyzerOptions(threshold = 0.8, source = "server"))
+val analyzer = SkydiveAnalyzer(AnalyzerOptions(maxSpeedup = 3.0, threshold = 0.8, source = "server"))
+analyzer.maxSpeedup       // 3.0
 analyzer.feed(sample)     // -> SkydiveDetectedException?（返回而不是抛出）
 analyzer.inspect(sample)  // -> List<Finding>，包括低于阈值的
 analyzer.reset()
@@ -222,19 +261,19 @@ analyzer.reset()
 
 ### 检测器
 
-`Detectors` 提供内置检测器的工厂方法，默认值与契约一致。按类型配置的值是 `Map<InputKind, …>`，会合并到默认表之上，并可用 `default…` 参数作为兜底（对应 Web 的 `default` 键）。
+`Detectors` 提供内置检测器的工厂方法，默认值与契约一致。速度类检测器接收 `maxSpeedup`（默认 `Detectors.DEFAULT_MAX_SPEEDUP = 3.0`）和 `baselineMs`（合并到 `Detectors.HUMAN_BASELINE_MS` 之上）。显式的按类型上限（`maxEvents`、`minMs`）优先于推导值，`defaultMaxEvents` / `defaultMinMs` 作用于所有未单独配置的类型（对应 Web 的 `default` 键）。
 
-| 检测器 | 选项（默认值） |
-| --- | --- |
-| `Detectors.rateWindow` | `windowMs = 1000`，`maxEvents = {click: 15, touch: 15, pointerdown: 15, keydown: 25, input: 30, submit: 2, navigation: 4}`，`defaultMaxEvents = null` |
-| `Detectors.minInterval` | `minMs = {click: 60, touch: 60, pointerdown: 60, keydown: 25, input: 20, submit: 400, navigation: 250}`，`consecutive = 3`，`defaultMinMs = null` |
-| `Detectors.timingRegularity` | `kinds = {click, pointerdown, touch, keydown}`，`samples = 8`，`maxGapMs = 2000`，`maxCv = 0.06`，`minEntropy = 0.5` |
-| `Detectors.pointerTeleport` | `maxSpeedPxPerMs = 8`，`minDistancePx = 40`（触摸和手写笔豁免） |
-| `Detectors.pointerPath` | `samples = 10`，`maxDeviationPx = 0.75`，`maxVelocityCv = 0.05`，`minLengthPx = 80` |
-| `Detectors.syntheticEvents` | 需手动开启。标记 `trusted == false` 的样本，并列出 Android 信号。 |
+| 检测器 | 选项（默认值） | 触发条件 |
+| --- | --- | --- |
+| `Detectors.rateWindow` | `windowMs = 2000`，`maxSpeedup = 3.0`，`baselineMs`，`maxEvents`，`defaultMaxEvents = null` | 窗口内操作数超过上限：触摸、点击、按下为 30（每秒 15 次，绝对值）；按键（34）、输入（34）、提交（2）、导航（4）在 3× 时为 `ceil(windowMs / (baseline / maxSpeedup))`。移动、滚动和自定义类型不限。 |
+| `Detectors.minInterval` | `maxSpeedup = 3.0`，`baselineMs`，`minMs`，`consecutive = 4`，`sameSpotPx = 24`，`defaultMinMs = null` | 同类型最近 4 个间隔全部低于 `baseline / maxSpeedup`。相距不到 24 px 的触摸、点击和按下豁免。 |
+| `Detectors.fittsLaw` | `maxSpeedup = 3.0`，`aMs = 100`，`bMs = 150`，`targetWidthPx = 48`，`minDistancePx = 48`，`violations = 2`，`window = 3` | 鼠标或手写笔在相距较远的目标间点击，快于费茨定律在 `maxSpeedup ×` 人类速度下允许的时间（最近 3 次移动中有 2 次，且包含最新一次）。跳过触摸。 |
+| `Detectors.timingRegularity` | `kinds = {click, pointerdown, touch, keydown}`，`samples = 8`，`maxGapMs = 2000`，`maxCv = 0.06`，`minEntropy = 0.5` | 任意速度下节拍器般规律的间隔。 |
+| `Detectors.pointerTeleport` | `maxSpeedPxPerMs = 8`，`minDistancePx = 40`，`jumpPx = 200`，`jumps = 2`，`jumpWindowMs = 10000` | 鼠标按下的位置远到手不可能移过去，或鼠标在 10 秒内两次单个事件跳动 200 px 以上（有状态；单次跳动，例如光标重新进入窗口，永不触发）。触摸和手写笔豁免。 |
+| `Detectors.pointerPath` | `samples = 10`，`maxDeviationPx = 0.75`，`maxVelocityCv = 0.05`，`minLengthPx = 80` | 完全笔直、匀速的鼠标轨迹。 |
+| `Detectors.syntheticEvents` | 需手动开启 | `trusted == false`；finding 会列出 Android 信号。 |
 
-`Detectors.defaults()` 返回前五个。`Detectors.HUMAN_BASELINE_MS` 用于计算 `speedup`。
-
+`Detectors.defaults(maxSpeedup, baselineMs)` 按上表的契约顺序返回前六个检测器的新实例。常量见 `Detectors.HUMAN_BASELINE_MS` 和 `Detectors.PHYSIOLOGICAL_MAX_PER_SECOND`。
 实现 `Detector` 接口或使用 `Detector(...)` 工厂即可编写自定义检测器：
 
 ```kotlin
@@ -244,7 +283,7 @@ val noPaste = Detector("noPaste", setOf(InputKind.CUSTOM)) { sample, _ ->
 AntiSkydive.install(this) { extraDetectors = listOf(noPaste) }
 ```
 
-`ctx.history(InputKind.CLICK)` 按从旧到新返回该类型的近期样本，包含当前样本。检测器在 analyzer 的锁内运行，自身无需同步，也不能回调 analyzer。
+`ctx.history(InputKind.CLICK)` 按从旧到新返回该类型的近期样本，包含当前样本。检测器在 analyzer 的锁内运行，自身无需同步，也不能回调 analyzer。有状态的检测器在 `reset()` 中清理状态；不要在多个 guard 之间共享这样的实例。
 
 ### Jetpack Compose
 
@@ -297,11 +336,20 @@ class SecurityActivity : ComponentActivity() {
 
 ### 调整阈值
 
+先调 `maxSpeedup`：它会同时移动所有速度阈值。
+
+```kotlin
+AntiSkydive.install(this) { maxSpeedup = 2.0 }   // 下单：持续超过 2 倍人类速度即标记
+AntiSkydive.install(this) { maxSpeedup = 6.0 }   // 节奏游戏
+```
+
+需要更细的控制时，自己组装检测器列表：
+
 ```kotlin
 AntiSkydive.install(this) {
     detectors = listOf(
-        Detectors.rateWindow(maxEvents = mapOf(InputKind.TOUCH to 20, InputKind.CLICK to 20)), // 节奏游戏
-        Detectors.minInterval(minMs = mapOf(InputKind.TOUCH to 40.0), consecutive = 4),
+        Detectors.rateWindow(maxEvents = mapOf(InputKind.TOUCH to 40, InputKind.CLICK to 40)),
+        Detectors.minInterval(maxSpeedup = 4.0, consecutive = 6),
         Detectors.timingRegularity(maxCv = 0.04),
     )
     threshold = 0.9
@@ -341,7 +389,7 @@ emailField.addTextChangedListener(AntiSkydive.guard!!.textWatcher(target = "emai
 
 ### 运行示例 App
 
-`packages/android/sample` 在 `Application` 中安装 guard，提供一个"像人一样点我"按钮，以及一个 **Simulate Skydive agent** 按钮：以 15 ms 间隔向自身窗口注入 30 次点击（约 26 倍人类速度）。可以实时切换模式和拦截开关，观察 `onSkydive` 与 `events` 的输出。
+`packages/android/sample` 在 `Application` 中安装 guard，提供一个"像人一样点我"按钮，以及一个 **Simulate Skydive agent** 按钮：像 agent 一样在不同位置间跳动，以 15 ms 间隔向自身窗口注入 30 次点击（约 26 倍人类速度）。可以实时切换模式和拦截开关，观察 `onSkydive` 与 `events` 的输出。
 
 ```sh
 cd packages/android

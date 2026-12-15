@@ -200,7 +200,7 @@ class OnDeviceGuardTest {
     fun jittered3to5xAgentIsDetectedAndBlocked() {
         val guard = install { block = true; blockForMs = 30_000.0 }
         val target = launch()
-        var t = SystemClock.uptimeMillis()
+        var t = SystemClock.uptimeMillis() - 2_000
         for (seed in 1..3) {
             val rnd = Random(seed)
             val before = target.activity.clicks.get()

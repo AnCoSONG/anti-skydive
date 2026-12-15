@@ -79,6 +79,42 @@ public final class ShopApp extends Application {
 
 Register the `Application` class in your manifest (`android:name=".ShopApp"`). That's it: every activity's window is observed from its `onCreate`. With `block = true`, the offending input and every following operation are swallowed for `blockForMs` (2 s).
 
+### Set the speed limit: `maxSpeedup`
+
+One option decides how fast is too fast. Input counts as superhuman when it is **sustained** faster than `maxSpeedup ×` a typical human doing the same operation. The default is **3**.
+
+::: code-group
+
+```kotlin [Kotlin]
+AntiSkydive.install(this) {
+    maxSpeedup = 2.0                                  // stricter, e.g. for a payment flow
+    baselineMs = mapOf(InputKind.TOUCH to 600.0)      // optional: your users tap slower than typical
+}
+```
+
+```java [Java]
+SkydiveGuardOptions options = new SkydiveGuardOptions();
+options.setMaxSpeedup(2.0);
+SkydiveGuard.installGlobal(this, options);
+```
+
+:::
+
+Every speed threshold of the default detectors is `baseline / maxSpeedup`, using the per-kind human baselines in `Detectors.HUMAN_BASELINE_MS`:
+
+| Kind | Human baseline | Limit at 3× (default) | Limit at 2× |
+| --- | --- | --- | --- |
+| `touch` / `click` / `pointerdown` | 400 ms | 133 ms | 200 ms |
+| `keydown` / `input` | 180 ms | 60 ms | 90 ms |
+| `submit` | 3000 ms | 1000 ms | 1500 ms |
+| `navigation` | 1500 ms | 500 ms | 750 ms |
+
+- **Why 3.** Practised power users run at about 1.5–2× the typical cadence, so 3× never flags them. Agents are marketed at 10–50×, and even a "humanised" agent slowed down to 3–5× is caught. Lower it for high-value flows, and raise it for games.
+- **Same-spot spam is separate.** Hammering one button is human, so `minInterval` exempts taps within 24 px of each other. `rateWindow` still caps pointer input at an absolute **15 taps per second** (30 per 2 s), which does not scale with `maxSpeedup`.
+- **Not everything is speed.** `timingRegularity`, `pointerTeleport`, `pointerPath` and `syntheticEvents` ignore `maxSpeedup`.
+- `speedup` on every error is `baseline / observed interval`, so `maxSpeedup = 3` means "fire when `speedup` is sustained above 3".
+- `maxSpeedup` and `baselineMs` build the default detectors. When you pass `detectors`, give `maxSpeedup` to each factory instead.
+
 ### What is observed
 
 | Native input | Sample | Notes |
@@ -185,6 +221,8 @@ A mutable options class, used with the `install { }` DSL, `skydiveGuardOptions {
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `mode` | `SkydiveMode.EVENT` | `EVENT`, `THROW` or `REPORT`, see [Modes](#modes) |
+| `maxSpeedup` | `3.0` | Max sustained multiple of typical human speed. See [`maxSpeedup`](#set-the-speed-limit-maxspeedup) |
+| `baselineMs` | `emptyMap()` | Per-kind human baselines (ms) overriding `Detectors.HUMAN_BASELINE_MS` |
 | `threshold` | `0.8` | A finding fires when `score >= threshold` |
 | `historySize` / `historyMs` | `512` / `10000` | Retained samples |
 | `cooldownMs` | `1000` | Min time between two dispatched detections |
@@ -212,7 +250,8 @@ Global handlers always run first, then `onDetect`, then:
 ### `SkydiveAnalyzer` (pure engine)
 
 ```kotlin
-val analyzer = SkydiveAnalyzer(AnalyzerOptions(threshold = 0.8, source = "server"))
+val analyzer = SkydiveAnalyzer(AnalyzerOptions(maxSpeedup = 3.0, threshold = 0.8, source = "server"))
+analyzer.maxSpeedup       // 3.0
 analyzer.feed(sample)     // -> SkydiveDetectedException? (returned, never thrown)
 analyzer.inspect(sample)  // -> List<Finding>, including those below threshold
 analyzer.reset()
@@ -222,18 +261,19 @@ It is thread-safe (one internal lock) and never touches Android APIs.
 
 ### Detectors
 
-`Detectors` holds the built-in factories with the contract defaults. Per-kind values are `Map<InputKind, …>` merged over the defaults, with an optional `default…` fallback (the Web `default` key).
+`Detectors` holds the built-in factories with the contract defaults. Speed detectors take `maxSpeedup` (default `Detectors.DEFAULT_MAX_SPEEDUP = 3.0`) and `baselineMs`, merged over `Detectors.HUMAN_BASELINE_MS`. Explicit per-kind limits (`maxEvents`, `minMs`) win over derived ones, and `defaultMaxEvents` / `defaultMinMs` apply to every kind without an entry (the Web `default` key).
 
-| Detector | Options (defaults) |
-| --- | --- |
-| `Detectors.rateWindow` | `windowMs = 1000`, `maxEvents = {click: 15, touch: 15, pointerdown: 15, keydown: 25, input: 30, submit: 2, navigation: 4}`, `defaultMaxEvents = null` |
-| `Detectors.minInterval` | `minMs = {click: 60, touch: 60, pointerdown: 60, keydown: 25, input: 20, submit: 400, navigation: 250}`, `consecutive = 3`, `defaultMinMs = null` |
-| `Detectors.timingRegularity` | `kinds = {click, pointerdown, touch, keydown}`, `samples = 8`, `maxGapMs = 2000`, `maxCv = 0.06`, `minEntropy = 0.5` |
-| `Detectors.pointerTeleport` | `maxSpeedPxPerMs = 8`, `minDistancePx = 40` (touch and pen are exempt) |
-| `Detectors.pointerPath` | `samples = 10`, `maxDeviationPx = 0.75`, `maxVelocityCv = 0.05`, `minLengthPx = 80` |
-| `Detectors.syntheticEvents` | Opt-in. Flags `trusted == false` and lists the Android signals. |
+| Detector | Options (defaults) | Fires when |
+| --- | --- | --- |
+| `Detectors.rateWindow` | `windowMs = 2000`, `maxSpeedup = 3.0`, `baselineMs`, `maxEvents`, `defaultMaxEvents = null` | More operations in the window than the limit: 30 for taps, clicks and presses (15/s, absolute); `ceil(windowMs / (baseline / maxSpeedup))` for keys (34), input (34), submit (2) and navigation (4) at 3×. Moves, scrolls and custom kinds are unlimited. |
+| `Detectors.minInterval` | `maxSpeedup = 3.0`, `baselineMs`, `minMs`, `consecutive = 4`, `sameSpotPx = 24`, `defaultMinMs = null` | The last 4 intervals of a kind are all below `baseline / maxSpeedup`. Taps, clicks and presses less than 24 px apart are exempt. |
+| `Detectors.fittsLaw` | `maxSpeedup = 3.0`, `aMs = 100`, `bMs = 150`, `targetWidthPx = 48`, `minDistancePx = 48`, `violations = 2`, `window = 3` | Mouse or stylus clicks jump between far-apart targets faster than Fitts' law allows at `maxSpeedup ×` human (2 of the last 3 moves, including the latest). Touch is skipped. |
+| `Detectors.timingRegularity` | `kinds = {click, pointerdown, touch, keydown}`, `samples = 8`, `maxGapMs = 2000`, `maxCv = 0.06`, `minEntropy = 0.5` | Metronome-regular intervals at any speed. |
+| `Detectors.pointerTeleport` | `maxSpeedPxPerMs = 8`, `minDistancePx = 40`, `jumpPx = 200`, `jumps = 2`, `jumpWindowMs = 10000` | A mouse press lands far away faster than a hand moves, or the mouse jumps 200 px or more in a single event twice within 10 s (stateful; a single jump, like the cursor re-entering, never fires). Touch and pen are exempt. |
+| `Detectors.pointerPath` | `samples = 10`, `maxDeviationPx = 0.75`, `maxVelocityCv = 0.05`, `minLengthPx = 80` | A perfectly straight, constant-speed mouse path. |
+| `Detectors.syntheticEvents` | Opt-in | `trusted == false`; the finding lists the Android signals. |
 
-`Detectors.defaults()` returns the first five. `Detectors.HUMAN_BASELINE_MS` drives `speedup`.
+`Detectors.defaults(maxSpeedup, baselineMs)` returns fresh instances of the first six, in the contract order above. `Detectors.HUMAN_BASELINE_MS` and `Detectors.PHYSIOLOGICAL_MAX_PER_SECOND` hold the constants.
 
 Write your own by implementing `Detector`, or with the `Detector(...)` factory:
 
@@ -244,7 +284,7 @@ val noPaste = Detector("noPaste", setOf(InputKind.CUSTOM)) { sample, _ ->
 AntiSkydive.install(this) { extraDetectors = listOf(noPaste) }
 ```
 
-`ctx.history(InputKind.CLICK)` returns recent samples of that kind, oldest first, including the current one. Detectors run under the analyzer lock, so they need no synchronization of their own and must not call back into the analyzer.
+`ctx.history(InputKind.CLICK)` returns recent samples of that kind, oldest first, including the current one. Detectors run under the analyzer lock, so they need no synchronization of their own and must not call back into the analyzer. A detector that keeps state clears it in `reset()`; don't share such an instance between guards.
 
 ### Jetpack Compose
 
@@ -297,11 +337,20 @@ class SecurityActivity : ComponentActivity() {
 
 ### Tune thresholds
 
+Start with `maxSpeedup`: it moves every speed threshold together.
+
+```kotlin
+AntiSkydive.install(this) { maxSpeedup = 2.0 }   // checkout: flag anything sustained above 2x human
+AntiSkydive.install(this) { maxSpeedup = 6.0 }   // a rhythm game
+```
+
+For finer control, build the detector list yourself:
+
 ```kotlin
 AntiSkydive.install(this) {
     detectors = listOf(
-        Detectors.rateWindow(maxEvents = mapOf(InputKind.TOUCH to 20, InputKind.CLICK to 20)), // a rhythm game
-        Detectors.minInterval(minMs = mapOf(InputKind.TOUCH to 40.0), consecutive = 4),
+        Detectors.rateWindow(maxEvents = mapOf(InputKind.TOUCH to 40, InputKind.CLICK to 40)),
+        Detectors.minInterval(maxSpeedup = 4.0, consecutive = 6),
         Detectors.timingRegularity(maxCv = 0.04),
     )
     threshold = 0.9
@@ -341,7 +390,7 @@ emailField.addTextChangedListener(AntiSkydive.guard!!.textWatcher(target = "emai
 
 ### Try the sample
 
-`packages/android/sample` installs the guard in its `Application`, shows a "tap me" button, and has a **Simulate Skydive agent** button that injects 30 taps at 15 ms spacing (about 26x human speed) into its own window. Switch modes and blocking live and watch `onSkydive` and `events` output.
+`packages/android/sample` installs the guard in its `Application`, shows a "tap me" button, and has a **Simulate Skydive agent** button that injects 30 taps at 15 ms spacing (about 26x human speed), hopping between spots like an agent, into its own window. Switch modes and blocking live and watch `onSkydive` and `events` output.
 
 ```sh
 cd packages/android
