@@ -11,6 +11,34 @@ allprojects {
     version = providers.gradleProperty("VERSION_NAME").get()
 }
 
+// Robolectric downloads its android-all jars at test time, outside Gradle's retries and cache.
+// Resolve them through Gradle instead and run Robolectric offline against that directory.
+val robolectricAndroidAll = listOf(
+    "5.0.2_r3-robolectric-r0-i7", // SDK 21
+    "14-robolectric-10818077-i7", // SDK 34
+    "15-robolectric-12650502-i7", // SDK 35
+)
+subprojects {
+    pluginManager.withPlugin("com.android.base") {
+        // One configuration per version: a shared one would resolve to the newest only.
+        val androidAll = robolectricAndroidAll.mapIndexed { i, version ->
+            configurations.create("robolectricAndroidAll$i") { isTransitive = false }.also {
+                dependencies.add(it.name, "org.robolectric:android-all-instrumented:$version")
+            }
+        }
+        val jarsDir = layout.buildDirectory.dir("robolectric-android-all")
+        val syncAndroidAll = tasks.register<Sync>("syncRobolectricAndroidAll") {
+            from(androidAll)
+            into(jarsDir)
+        }
+        tasks.withType<Test>().configureEach {
+            dependsOn(syncAndroidAll)
+            systemProperty("robolectric.offline", "true")
+            systemProperty("robolectric.dependency.dir", jarsDir.get().asFile.absolutePath)
+        }
+    }
+}
+
 // Shared Maven publishing setup. Each published module declares its own
 // publication; this block fills in POM metadata, repositories and signing.
 subprojects {
