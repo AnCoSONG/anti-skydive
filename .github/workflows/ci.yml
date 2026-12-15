@@ -43,7 +43,42 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew build test publishAllPublicationsToLocalRepository --stacktrace
+      - run: ./gradlew build test publishAllPublicationsToLocalRepository --stacktrace 2>&1 | tee gradle.log; exit ${PIPESTATUS[0]}
+      - if: failure()
+        run: python3 ci/annotate-failures.py gradle.log
+
+  android-instrumented:
+    name: Android (instrumented tests on emulator)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: packages/android
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew :android:assembleDebugAndroidTest
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          target: default
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
+          working-directory: packages/android
+          # The runner executes the script with sh, so no pipefail/PIPESTATUS.
+          script: ./gradlew :android:connectedDebugAndroidTest --stacktrace > gradle.log 2>&1; s=$?; cat gradle.log; exit $s
+      - if: failure()
+        run: python3 ci/annotate-failures.py gradle.log
 
   ios-core:
     name: iOS core (swift test on Linux)
