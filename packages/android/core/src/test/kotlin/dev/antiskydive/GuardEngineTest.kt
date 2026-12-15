@@ -1,5 +1,6 @@
 package dev.antiskydive
 
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -19,6 +20,7 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
 /** Port of `packages/core/test/guard.test.ts` (engine half) plus threading and JSON cases. */
+@OptIn(ExperimentalCoroutinesApi::class)
 class GuardEngineTest {
     private class FakeClock : SkydiveClock {
         var t = 0.0
