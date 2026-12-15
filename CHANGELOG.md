@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.1.3] - 2025-12-16
+
+### Changed
+
+- **`anti-skydive` npm README:** full project introduction (what/why, install, quick start, platforms, links to docs, demo, and repository), with a short note that the package re-exports `@anti-skydive/core`.
+
 ## [0.1.2] - 2025-12-16
 
 ### Added

@@ -139,7 +139,7 @@ export default defineConfig({
           },
           { text: 'API', link: '/api/' },
           { text: 'Recipes', link: '/recipes/' },
-          { text: 'v0.1.2', items: [{ text: 'Changelog', link: `${repo}/blob/main/CHANGELOG.md` }] },
+          { text: 'v0.1.3', items: [{ text: 'Changelog', link: `${repo}/blob/main/CHANGELOG.md` }] },
         ],
         sidebar: enSidebar(),
         footer: {

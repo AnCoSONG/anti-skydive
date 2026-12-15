@@ -1,7 +1,7 @@
 {
   "name": "anti-skydive",
-  "version": "0.1.2",
-  "description": "Unscoped npm alias of @anti-skydive/core — same API and types.",
+  "version": "0.1.3",
+  "description": "Detect superhuman UI operations and raise one global SkydiveDetectedError (re-exports @anti-skydive/core).",
   "license": "MIT",
   "author": "anti-skydive contributors",
   "homepage": "https://ancosong.github.io/anti-skydive/",

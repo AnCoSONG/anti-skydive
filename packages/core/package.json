@@ -1,6 +1,6 @@
 {
   "name": "@anti-skydive/core",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Detect superhuman, agent-speed UI operations in the browser and raise one global, well-typed SkydiveDetectedError.",
   "keywords": [
     "anti-skydive",
