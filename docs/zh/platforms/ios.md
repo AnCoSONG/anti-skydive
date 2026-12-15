@@ -1,6 +1,6 @@
 # iOS
 
-`packages/ios` 是一个支持 **iOS 14+** 的 Swift Package / CocoaPod，完整实现了[跨平台契约](/zh/guide/contract)：名称、错误 JSON、模式、默认值和检测公式都与 Web、Android SDK 一致，所以一套后端 schema、一套处理策略就能覆盖所有客户端。
+`packages/ios` 是一个支持 **iOS 14+** 的 Swift Package / CocoaPod，完整实现了[跨平台契约](/guide/contract)：名称、错误 JSON、模式、默认值和检测公式都与 Web、Android SDK 一致，所以一套后端 schema、一套处理策略就能覆盖所有客户端。
 
 包含两个模块：
 
@@ -129,7 +129,7 @@ static var log: (String) -> Void                                   // 默认 NSL
 | `findings` | `[Finding]` | 按 `score` 降序排列 |
 | `sample` | `InputSample?` | 触发检测的样本（不参与编码） |
 
-`try error.jsonData()` 生成[契约 JSON](/zh/guide/contract)，与 Web 的 `toJSON()` 完全一致。`isSkydiveError(_:)` 是一个便捷的类型判断函数。
+`try error.jsonData()` 生成[契约 JSON](/guide/contract)，与 Web 的 `toJSON()` 完全一致。`isSkydiveError(_:)` 是一个便捷的类型判断函数。
 
 ### `SkydiveGuard`
 
