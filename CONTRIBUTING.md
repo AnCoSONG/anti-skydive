@@ -42,7 +42,7 @@ We use [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `f
 
 ## Releasing
 
-The npm packages `@anti-skydive/core`, `@anti-skydive/react` and `@anti-skydive/node` are released together (a Changesets `fixed` group) by [`.github/workflows/release.yml`](./.github/workflows/release.yml) on GitHub (`AnCoSONG/anti-skydive`):
+The npm packages `@anti-skydive/core`, `anti-skydive` (unscoped re-export), `@anti-skydive/react` and `@anti-skydive/node` are released together (a Changesets `fixed` group) by [`.github/workflows/release.yml`](./.github/workflows/release.yml) on GitHub (`AnCoSONG/anti-skydive`):
 
 - The workflow runs only in `AnCoSONG/anti-skydive`, never in forks.
 - **Only a `v*` tag publishes.** The tag must equal the version of all three packages (for example `v0.1.0`), or the job fails before publishing. Pushes to `master` never publish; they only open or update a Changesets "version packages" PR while changesets are pending.

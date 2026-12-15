@@ -1,5 +1,6 @@
 packages:
   - packages/core
+  - packages/anti-skydive
   - packages/react
   - packages/node
   - docs

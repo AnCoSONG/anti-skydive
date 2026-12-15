@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dryRun = process.argv.includes('--dry-run');
 const provenance = !dryRun && process.env.GITHUB_ACTIONS === 'true';
-const PACKAGES = ['packages/core', 'packages/react', 'packages/node'];
+const PACKAGES = ['packages/core', 'packages/anti-skydive', 'packages/react', 'packages/node'];
 
 const run = (cmd, args, opts = {}) => execFileSync(cmd, args, { stdio: ['ignore', 'pipe', 'inherit'], encoding: 'utf8', ...opts });
 

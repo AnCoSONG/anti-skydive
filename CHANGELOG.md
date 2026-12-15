@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.1.2] - 2025-12-16
+
+### Added
+
+- Unscoped npm package **`anti-skydive`**: re-exports `@anti-skydive/core` (install `npm i anti-skydive` or `npm i @anti-skydive/core`).
+
 ## [0.1.1] - 2025-12-16
 
 ### Changed

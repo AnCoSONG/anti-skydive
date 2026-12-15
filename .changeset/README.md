@@ -1,6 +1,6 @@
 # Changesets
 
-Every user-facing change to `@anti-skydive/core`, `@anti-skydive/react` or `@anti-skydive/node` needs a changeset:
+Every user-facing change to `@anti-skydive/core`, `anti-skydive`, `@anti-skydive/react` or `@anti-skydive/node` needs a changeset:
 
 ```sh
 pnpm changeset

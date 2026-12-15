@@ -5,18 +5,20 @@
 ::: code-group
 
 ```sh [pnpm]
-pnpm add @anti-skydive/core
+pnpm add anti-skydive
 ```
 
 ```sh [npm]
-npm i @anti-skydive/core
+npm i anti-skydive
 ```
 
 ```sh [yarn]
-yarn add @anti-skydive/core
+yarn add anti-skydive
 ```
 
 :::
+
+The npm package `anti-skydive` re-exports [`@anti-skydive/core`](/api/); either install name works, and you can `import from 'anti-skydive'` or `from '@anti-skydive/core'`.
 
 Using React? Also add [`@anti-skydive/react`](/api/react). On the server, see [`@anti-skydive/node`](/api/node). Mobile: [iOS](/platforms/ios) · [Android](/platforms/android).
 

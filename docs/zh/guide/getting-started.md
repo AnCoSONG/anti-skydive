@@ -5,18 +5,20 @@
 ::: code-group
 
 ```sh [pnpm]
-pnpm add @anti-skydive/core
+pnpm add anti-skydive
 ```
 
 ```sh [npm]
-npm i @anti-skydive/core
+npm i anti-skydive
 ```
 
 ```sh [yarn]
-yarn add @anti-skydive/core
+yarn add anti-skydive
 ```
 
 :::
+
+npm 上的 `anti-skydive` 会重新导出 [`@anti-skydive/core`](/zh/api/)；两个包名等价，`import` 可以用 `'anti-skydive'` 或 `'@anti-skydive/core'`。
 
 使用 React？再安装 [`@anti-skydive/react`](/api/react)。服务端请看 [`@anti-skydive/node`](/api/node)。移动端：[iOS](/zh/platforms/ios) · [Android](/zh/platforms/android)。
 

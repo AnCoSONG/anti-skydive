@@ -49,6 +49,12 @@ importers:
         specifier: ^3.5.13
         version: 3.5.47(typescript@5.9.3)
 
+  packages/anti-skydive:
+    dependencies:
+      '@anti-skydive/core':
+        specifier: workspace:^
+        version: link:../core
+
   packages/core: {}
 
   packages/node:

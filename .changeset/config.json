@@ -5,6 +5,7 @@
   "fixed": [
     [
       "@anti-skydive/core",
+      "anti-skydive",
       "@anti-skydive/react",
       "@anti-skydive/node"
     ]

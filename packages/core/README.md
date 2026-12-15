@@ -3,7 +3,7 @@
 Detect superhuman, agent-speed UI operations in the browser and raise one global, well-typed `SkydiveDetectedError`.
 
 ```sh
-npm i @anti-skydive/core
+npm i anti-skydive
 ```
 
 ```ts

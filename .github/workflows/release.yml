@@ -64,7 +64,7 @@ jobs:
 
       - name: Check tag matches package versions
         run: |
-          for p in packages/core packages/react packages/node; do
+          for p in packages/core packages/anti-skydive packages/react packages/node; do
             v=$(node -p "require('./$p/package.json').version")
             if [ "v$v" != "$GITHUB_REF_NAME" ]; then
               echo "::error::$p is $v but tag is $GITHUB_REF_NAME"; exit 1
