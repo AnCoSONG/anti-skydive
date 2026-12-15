@@ -108,5 +108,6 @@ jobs:
           set -o pipefail
           xcodebuild test -scheme AntiSkydive-Package -destination "id=$UDID" 2>&1 | tee xcodebuild.log | grep -E "error:|warning:|Executed|TEST (SUCCEEDED|FAILED)" || true
           grep -E "^Test Suite 'All tests'|Executed [0-9]+ tests" xcodebuild.log | tail -2 | while read -r line; do echo "::notice title=iOS simulator tests::$line"; done
-          grep -E "packages/ios/Sources/.*(warning|error):" xcodebuild.log | sort -u | head -20 | while read -r line; do echo "::warning title=iOS compile::$line"; done
+          grep -E "packages/ios/Sources/.*warning:" xcodebuild.log | sort -u | head -20 | while read -r line; do echo "::warning title=iOS compile::$line"; done
+          grep -E "error:|Test Case .* failed|crash|Restarting after|Testing failed|\*\* (BUILD|TEST) FAILED|Failing tests|Early unexpected exit" xcodebuild.log | sort -u | head -40 | while read -r line; do echo "::error title=iOS xcodebuild::$line"; done
           grep -q "TEST SUCCEEDED" xcodebuild.log
