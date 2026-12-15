@@ -87,8 +87,10 @@ class OnDeviceGuardTest {
 
     @Before
     fun clearSystemUi() {
-        shell("am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS")
+        shell("input keyevent KEYCODE_WAKEUP")
+        shell("svc power stayon true")
         shell("wm dismiss-keyguard")
+        shell("am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS")
     }
 
     private fun shell(command: String): String {
@@ -97,8 +99,12 @@ class OnDeviceGuardTest {
     }
 
     private fun focusDump(): String =
-        shell("dumpsys window windows").lines()
-            .filter { "mCurrentFocus" in it || "mFocusedApp" in it || "mFocusedWindow" in it }
+        (shell("dumpsys window") + shell("dumpsys power")).lines()
+            .filter { line ->
+                listOf("mCurrentFocus", "mFocusedApp", "mWakefulness=", "mDreamingLockscreen", "isStatusBarKeyguard", "mShowingLockscreen")
+                    .any { it in line }
+            }
+            .distinct()
             .joinToString(" | ") { it.trim() }
 
     private fun inject(action: Int, downTime: Long, eventTime: Long, x: Float, y: Float) {
