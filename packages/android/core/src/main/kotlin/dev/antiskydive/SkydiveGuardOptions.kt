@@ -51,6 +51,16 @@ public class SkydiveGuardOptions {
     /** See [SkydiveMode]. Default [SkydiveMode.EVENT]. */
     public var mode: SkydiveMode = SkydiveMode.EVENT
 
+    /**
+     * Max sustained multiple of typical human speed before input counts as superhuman. Every
+     * default speed threshold is `baseline / maxSpeedup`. Default `3`. Lower it (e.g. `2`) for
+     * high-value flows, raise it for games. Ignored when [detectors] is set.
+     */
+    public var maxSpeedup: Double = Detectors.DEFAULT_MAX_SPEEDUP
+
+    /** Per-kind human baselines (ms) overriding [Detectors.HUMAN_BASELINE_MS]. */
+    public var baselineMs: Map<InputKind, Double> = emptyMap()
+
     /** A finding fires when `score >= threshold`. Default `0.8`. */
     public var threshold: Double = 0.8
 
@@ -124,7 +134,7 @@ public class SkydiveGuardOptions {
 
     /** Builds the analyzer options from these values. */
     public fun analyzerOptions(): AnalyzerOptions =
-        AnalyzerOptions(detectors, extraDetectors, threshold, historySize, historyMs, source)
+        AnalyzerOptions(detectors, extraDetectors, threshold, historySize, historyMs, source, maxSpeedup, baselineMs)
 
     public companion object {
         /** See [untrustedSignals]. */

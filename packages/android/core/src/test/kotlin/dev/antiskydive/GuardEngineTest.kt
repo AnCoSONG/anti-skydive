@@ -109,14 +109,14 @@ class GuardEngineTest {
             g.feed(InputSample(InputKind.CLICK, c.now())) { cancelled = true }
             if (!cancelled) delivered++
         }
-        repeat(4) { click() }
-        assertEquals(3, delivered)
+        repeat(5) { click() }
+        assertEquals(4, delivered)
         c.tick(300.0)
         var moveCancelled = false
         g.feed(InputSample(InputKind.POINTER_MOVE, c.now(), 1.0, 1.0, PointerType.MOUSE)) { moveCancelled = true }
         assertFalse(moveCancelled)
         click()
-        assertEquals(3, delivered)
+        assertEquals(4, delivered)
         assertTrue(g.blocking)
         c.tick(600.0)
         assertFalse(g.blocking)
@@ -149,7 +149,7 @@ class GuardEngineTest {
         val off = AntiSkydive.onSkydive(h)
         AntiSkydive.onSkydive(h)
         val g = engine(c) { cooldownMs = 0.0 }
-        repeat(4) { c.tick(5.0); g.record(InputKind.CLICK) }
+        repeat(5) { c.tick(5.0); g.record(InputKind.CLICK) }
         assertEquals(1, calls.get())
         off.unsubscribe()
         c.tick(5.0); g.record(InputKind.CLICK)
@@ -160,7 +160,7 @@ class GuardEngineTest {
     fun `reset clears history, cooldown, blocking and lastError`() {
         val c = FakeClock()
         val g = engine(c) { block = true }
-        repeat(4) { c.tick(5.0); g.record(InputKind.CLICK) }
+        repeat(5) { c.tick(5.0); g.record(InputKind.CLICK) }
         assertNotNull(g.lastError)
         assertTrue(g.blocking)
         g.reset()
@@ -188,13 +188,13 @@ class GuardEngineTest {
         assertEquals("checkout", map["source"])
         assertEquals(
             "[anti-skydive] Superhuman click input detected by \"minInterval\": " +
-                "3 consecutive click intervals below 60ms (median 5.0ms) (~80.0x human speed)",
+                "4 consecutive click intervals below 133ms (median 5.0ms) (~80.0x human speed)",
             e.message,
         )
         val json = e.toJson()
         assertTrue(json.startsWith("{\"name\":\"SkydiveDetectedError\",\"code\":\"SKYDIVE_DETECTED\","))
         assertTrue(json.contains("\"findings\":[{\"detector\":\"minInterval\""))
-        assertTrue(json.contains("\"intervals\":[5,5,5]"))
+        assertTrue(json.contains("\"intervals\":[5,5,5,5]"))
     }
 
     @Test

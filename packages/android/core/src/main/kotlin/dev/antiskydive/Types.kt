@@ -92,11 +92,11 @@ public interface DetectionContext {
 }
 
 /**
- * A pluggable detection strategy. Detectors must be pure with respect to the context:
- * all state they need is in [DetectionContext.history].
+ * A pluggable detection strategy. Most detectors derive everything from
+ * [DetectionContext.history]; stateful ones (like `pointerTeleport`) clear their state in [reset].
  *
- * Detectors are always invoked under the analyzer's lock, so they need no synchronization of
- * their own.
+ * An analyzer invokes its detectors under its own lock. Do not share a stateful detector instance
+ * between analyzers.
  */
 public interface Detector {
     /** Name reported in [Finding.detector] and [SkydiveDetectedException.detector]. */

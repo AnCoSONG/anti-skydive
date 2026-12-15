@@ -9,6 +9,10 @@ package dev.antiskydive
  * @property historySize max samples kept in memory.
  * @property historyMs samples older than this (ms, relative to the newest sample) are dropped.
  * @property source label copied to raised errors.
+ * @property maxSpeedup max sustained multiple of typical human speed; every default speed threshold
+ *   derives from it (`baseline / maxSpeedup`). Ignored when [detectors] is set: pass it to each
+ *   detector instead.
+ * @property baselineMs per-kind human baselines (ms) overriding [Detectors.HUMAN_BASELINE_MS].
  */
 public data class AnalyzerOptions @JvmOverloads constructor(
     val detectors: List<Detector>? = null,
@@ -17,6 +21,8 @@ public data class AnalyzerOptions @JvmOverloads constructor(
     val historySize: Int = 512,
     val historyMs: Double = 10_000.0,
     val source: String? = null,
+    val maxSpeedup: Double = Detectors.DEFAULT_MAX_SPEEDUP,
+    val baselineMs: Map<InputKind, Double> = emptyMap(),
 )
 
 /**
@@ -29,7 +35,10 @@ public data class AnalyzerOptions @JvmOverloads constructor(
 public class SkydiveAnalyzer @JvmOverloads constructor(options: AnalyzerOptions = AnalyzerOptions()) {
     /** The active detectors, in evaluation order. */
     public val detectors: List<Detector> =
-        (options.detectors ?: (Detectors.defaults() + options.extraDetectors)).toList()
+        (options.detectors ?: (Detectors.defaults(options.maxSpeedup, options.baselineMs) + options.extraDetectors)).toList()
+
+    /** The speed limit the default detectors were built with. */
+    public val maxSpeedup: Double = options.maxSpeedup
 
     /** Score at or above which a finding fires. */
     public val threshold: Double = options.threshold
