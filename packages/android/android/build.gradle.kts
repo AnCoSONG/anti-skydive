@@ -21,6 +21,9 @@ android {
     }
 
     testOptions {
+        // The instrumented test APK otherwise targets minSdk and Android shows a
+        // DeprecatedTargetSdkVersionDialog that steals window focus from the test activity.
+        targetSdk = 35
         unitTests.isIncludeAndroidResources = true
     }
 
