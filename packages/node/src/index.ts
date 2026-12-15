@@ -10,7 +10,7 @@ import {
   type InputKind,
   type SkydiveDetectedError,
   type SpeedOptions,
-} from 'anti-skydive';
+} from '@anti-skydive/core';
 
 export interface RequestGuardOptions extends AnalyzerOptions, Omit<DispatchOptions, 'reportUrl'> {
   /** Max tracked clients (least-recently-seen are evicted). Default `10000`. */
@@ -133,4 +133,4 @@ export function skydiveMiddleware<Req extends MinimalRequest = MinimalRequest>(o
   };
 }
 
-export { SkydiveDetectedError, isSkydiveError, onSkydive, offSkydive } from 'anti-skydive';
+export { SkydiveDetectedError, isSkydiveError, onSkydive, offSkydive } from '@anti-skydive/core';

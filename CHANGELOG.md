@@ -4,19 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-### Added
-
-- `maxSpeedup` option (default `3`) and `baselineMs`: one number derives every speed threshold (`baseline / maxSpeedup`).
-- `fittsLaw` detector: distance-aware click-to-click timing.
-- `pointerTeleport` now also detects repeated single-event pointer jumps (Playwright `page.click`, CDP, xdotool).
-- Adversarial benchmark (`bench/`) with Playwright, CDP and xdotool drivers, run in CI and published in the docs.
-- Release workflow (Changesets + `npm publish --provenance`).
+## [0.1.1] - 2025-12-16
 
 ### Changed
 
-- `minInterval` thresholds are derived from `maxSpeedup`; it now needs 4 consecutive intervals (6 for keys), and same-spot pointer repeats are exempt.
-- `rateWindow` uses a 2 s window; key, submit and navigation limits are derived from `maxSpeedup`; pointer kinds keep an absolute 15/s ceiling.
-- `pointerPath` checks the whole approach path before each press against straight-line, constant-velocity motion.
+- **BREAKING (npm):** the core package is published as **`@anti-skydive/core`** instead of the unscoped name `anti-skydive` (npm granular tokens could not create the unscoped package). Install with `npm i @anti-skydive/core`. `@anti-skydive/react` and `@anti-skydive/node` **0.1.1** declare a peer on `@anti-skydive/core` (replace 0.1.0 on npm, which expected the missing unscoped peer).
 
 ## [0.1.0] - 2026-12-15
 

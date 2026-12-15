@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { clearSkydiveHandlers, onSkydive } from 'anti-skydive';
+import { clearSkydiveHandlers, onSkydive } from '@anti-skydive/core';
 import { createRequestGuard, skydiveMiddleware } from '../src';
 
 afterEach(() => clearSkydiveHandlers());

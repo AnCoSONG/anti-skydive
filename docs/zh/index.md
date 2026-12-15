@@ -45,7 +45,7 @@ features:
 <div class="home-snippet">
 
 ```ts
-import { createSkydiveGuard, onSkydive } from 'anti-skydive'
+import { createSkydiveGuard, onSkydive } from '@anti-skydive/core'
 
 createSkydiveGuard({ mode: 'event', block: true })
 

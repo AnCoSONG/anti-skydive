@@ -1,6 +1,6 @@
 {
   "name": "@anti-skydive/node",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Server-side anti-skydive: per-client request-rate and timing analysis with the same global SkydiveDetectedError.",
   "license": "MIT",
   "author": "anti-skydive contributors",
@@ -39,16 +39,16 @@
     "provenance": true
   },
   "scripts": {
-    "build": "tsup src/index.ts --format esm,cjs --dts --clean --target node18 --external anti-skydive",
+    "build": "tsup src/index.ts --format esm,cjs --dts --clean --target node18 --external @anti-skydive/core",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json",
     "prepack": "pnpm run build"
   },
   "peerDependencies": {
-    "anti-skydive": "workspace:^"
+    "@anti-skydive/core": "workspace:^"
   },
   "devDependencies": {
-    "anti-skydive": "workspace:*"
+    "@anti-skydive/core": "workspace:*"
   },
   "repository": {
     "type": "git",

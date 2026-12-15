@@ -1,7 +1,7 @@
 # `@anti-skydive/react`
 
 ```sh
-pnpm add anti-skydive @anti-skydive/react
+pnpm add @anti-skydive/core @anti-skydive/react
 ```
 
 ## `<SkydiveProvider>`

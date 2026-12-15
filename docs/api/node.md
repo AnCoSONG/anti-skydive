@@ -3,7 +3,7 @@
 Server-side counterpart: per-client request timing analysis using the same engine and the same global `SkydiveDetectedError`. It catches agents that skip the UI and call your endpoints directly, and lets you correlate with client-side reports.
 
 ```sh
-pnpm add anti-skydive @anti-skydive/node
+pnpm add @anti-skydive/core @anti-skydive/node
 ```
 
 ## Express middleware

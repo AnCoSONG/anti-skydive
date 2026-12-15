@@ -1,4 +1,4 @@
-# Core API — `anti-skydive`
+# Core API — `@anti-skydive/core`
 
 ```ts
 import {
@@ -7,7 +7,7 @@ import {
   SkydiveDetectedError, isSkydiveError, SKYDIVE_ERROR_CODE, SKYDIVE_EVENT,
   rateWindow, minInterval, fittsLaw, timingRegularity, pointerTeleport, pointerPath, syntheticEvents, defaultDetectors,
   DEFAULT_MAX_SPEEDUP, HUMAN_BASELINE_MS, PHYSIOLOGICAL_MAX_PER_SECOND,
-} from 'anti-skydive'
+} from '@anti-skydive/core'
 ```
 
 ## `createSkydiveGuard(options?)`

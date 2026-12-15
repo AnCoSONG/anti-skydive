@@ -6,7 +6,7 @@
 
 ```ts
 // src/security/skydive-policy.ts
-import { createSkydiveGuard, onSkydive } from 'anti-skydive'
+import { createSkydiveGuard, onSkydive } from '@anti-skydive/core'
 
 export function installSkydivePolicy() {
   createSkydiveGuard({ mode: 'event', block: true, source: 'web' })

@@ -17,7 +17,7 @@ Requirements: Node ≥ 18, pnpm ≥ 9. Native SDKs: Swift 5.9+ (`packages/ios`, 
 ## Repository layout
 
 ```
-packages/core      anti-skydive — analyzer, detectors, global error, DOM guard (zero deps)
+packages/core      @anti-skydive/core — analyzer, detectors, global error, DOM guard (zero deps)
 packages/react     @anti-skydive/react
 packages/node      @anti-skydive/node
 packages/ios       Swift Package
@@ -42,12 +42,12 @@ We use [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `f
 
 ## Releasing
 
-The npm packages `anti-skydive`, `@anti-skydive/react` and `@anti-skydive/node` are released together (a Changesets `fixed` group) by [`.github/workflows/release.yml`](./.github/workflows/release.yml) on GitHub (`AnCoSONG/anti-skydive`):
+The npm packages `@anti-skydive/core`, `@anti-skydive/react` and `@anti-skydive/node` are released together (a Changesets `fixed` group) by [`.github/workflows/release.yml`](./.github/workflows/release.yml) on GitHub (`AnCoSONG/anti-skydive`):
 
 - The workflow runs only in `AnCoSONG/anti-skydive`, never in forks.
 - **Only a `v*` tag publishes.** The tag must equal the version of all three packages (for example `v0.1.0`), or the job fails before publishing. Pushes to `master` never publish; they only open or update a Changesets "version packages" PR while changesets are pending.
 - It publishes with `npm publish <tarball> --provenance --access public` through [`scripts/release.mjs`](./scripts/release.mjs). The script packs each package with `pnpm pack` first, so that `workspace:` ranges become real versions. Versions that are already on npm are skipped, so re-running a tag after a partial failure is safe.
-- It authenticates with the `NPM_TOKEN` repository secret. Use a **granular access token** with read and write access to *all packages* (it must be able to create the new unscoped package `anti-skydive`) and to the `@anti-skydive` org, with "bypass 2FA" enabled. Provenance uses the workflow's OIDC token (`id-token: write`). A token limited to *selected packages* cannot create a package that does not exist yet, which is why the first publish needs *all packages*. After 0.1.0 is out, set up npm **trusted publishing** for each package (GitHub Actions, `AnCoSONG/anti-skydive`, workflow `release.yml`) and narrow or revoke the token.
+- It authenticates with the `NPM_TOKEN` repository secret. Use a **granular access token** with read and write access to *all packages* and to the `@anti-skydive` org (scoped packages under that org), with "bypass 2FA" enabled. Provenance uses the workflow's OIDC token (`id-token: write`). A token limited to *selected packages* cannot create a package that does not exist yet, which is why the first publish needs *all packages*. After 0.1.0 is out, set up npm **trusted publishing** for each package (GitHub Actions, `AnCoSONG/anti-skydive`, workflow `release.yml`) and narrow or revoke the token.
 
 **Release steps (Origin `main` is the source of truth; GitHub `master` is a mirror):**
 

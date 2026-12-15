@@ -74,7 +74,7 @@ Opt-in. Flags `isTrusted === false` events. Test runners (Testing Library, `disp
 ## Writing your own
 
 ```ts
-import type { Detector } from 'anti-skydive'
+import type { Detector } from '@anti-skydive/core'
 
 export const noInstantPaste: Detector = {
   name: 'noInstantPaste',

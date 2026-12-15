@@ -5,15 +5,15 @@
 ::: code-group
 
 ```sh [pnpm]
-pnpm add anti-skydive
+pnpm add @anti-skydive/core
 ```
 
 ```sh [npm]
-npm i anti-skydive
+npm i @anti-skydive/core
 ```
 
 ```sh [yarn]
-yarn add anti-skydive
+yarn add @anti-skydive/core
 ```
 
 :::
@@ -25,7 +25,7 @@ yarn add anti-skydive
 在应用入口尽早创建一个守卫。它在 `window` 上以 **捕获阶段** 监听，因此会在你的业务代码之前看到每一次点击、按键、指针移动、输入、表单提交和 history 导航。
 
 ```ts
-import { createSkydiveGuard } from 'anti-skydive'
+import { createSkydiveGuard } from '@anti-skydive/core'
 
 const guard = createSkydiveGuard({
   mode: 'event',   // 'throw' | 'event' | 'report'
@@ -39,7 +39,7 @@ const guard = createSkydiveGuard({
 ## 2. 集中处理检测结果
 
 ```ts
-import { onSkydive } from 'anti-skydive'
+import { onSkydive } from '@anti-skydive/core'
 
 const off = onSkydive((err) => {
   console.warn(err.message)
@@ -79,7 +79,7 @@ createSkydiveGuard({ maxSpeedup: 2 }) // 更严格
 需要精细控制时，显式传入检测器：
 
 ```ts
-import { createSkydiveGuard, rateWindow, minInterval, timingRegularity, pointerTeleport } from 'anti-skydive'
+import { createSkydiveGuard, rateWindow, minInterval, timingRegularity, pointerTeleport } from '@anti-skydive/core'
 
 createSkydiveGuard({
   threshold: 0.8,

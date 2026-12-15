@@ -10,7 +10,7 @@ const rows = computed(() => [
   {
     name: 'Web',
     icon: '🌐',
-    pkg: 'anti-skydive',
+    pkg: '@anti-skydive/core',
     hooks: zh.value ? 'DOM 捕获阶段：click / pointer / key / input / submit / history' : 'DOM capture: click / pointer / key / input / submit / history',
     status: 'stable',
     link: `${prefix.value}/guide/getting-started`,

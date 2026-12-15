@@ -60,7 +60,7 @@ const server = http.createServer((req, res) => {
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}/`;
 if (!fs.existsSync(path.join(root, 'packages/core/dist/index.js'))) {
-  console.error('[bench] build the core first: pnpm --filter anti-skydive build');
+  console.error('[bench] build the core first: pnpm --filter @anti-skydive/core build');
   process.exit(1);
 }
 

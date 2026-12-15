@@ -39,7 +39,7 @@ function enSidebar(): DefaultTheme.Sidebar {
     {
       text: 'API Reference',
       items: [
-        { text: 'Core (anti-skydive)', link: '/api/' },
+        { text: 'Core (@anti-skydive/core)', link: '/api/' },
         { text: 'Detectors', link: '/api/detectors' },
         { text: '@anti-skydive/react', link: '/api/react' },
         { text: '@anti-skydive/node', link: '/api/node' },
@@ -139,7 +139,7 @@ export default defineConfig({
           },
           { text: 'API', link: '/api/' },
           { text: 'Recipes', link: '/recipes/' },
-          { text: 'v0.1.0', items: [{ text: 'Changelog', link: `${repo}/blob/main/CHANGELOG.md` }] },
+          { text: 'v0.1.1', items: [{ text: 'Changelog', link: `${repo}/blob/main/CHANGELOG.md` }] },
         ],
         sidebar: enSidebar(),
         footer: {

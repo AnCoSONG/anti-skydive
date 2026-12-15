@@ -3,7 +3,7 @@ import { act, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { clearSkydiveHandlers, minInterval } from 'anti-skydive';
+import { clearSkydiveHandlers, minInterval } from '@anti-skydive/core';
 import { SkydiveProvider, useLastSkydive, useOnSkydive, useSkydive } from '../src';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

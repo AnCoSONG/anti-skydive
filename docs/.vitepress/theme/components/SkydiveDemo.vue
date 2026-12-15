@@ -8,7 +8,7 @@ import {
   type SkydiveDetectedError,
   type SkydiveGuard,
   type SkydiveMode,
-} from 'anti-skydive';
+} from '@anti-skydive/core';
 
 const { lang } = useData();
 const zh = computed(() => lang.value.startsWith('zh'));

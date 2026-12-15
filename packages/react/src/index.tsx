@@ -5,7 +5,7 @@ import {
   type SkydiveDetectedError,
   type SkydiveGuard,
   type SkydiveHandler,
-} from 'anti-skydive';
+} from '@anti-skydive/core';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 
 const GuardContext = createContext<SkydiveGuard | null>(null);
@@ -61,4 +61,4 @@ export function useSkydive(): SkydiveGuard | null {
   return useContext(GuardContext);
 }
 
-export type { GuardOptions, SkydiveDetectedError, SkydiveGuard, SkydiveHandler } from 'anti-skydive';
+export type { GuardOptions, SkydiveDetectedError, SkydiveGuard, SkydiveHandler } from '@anti-skydive/core';

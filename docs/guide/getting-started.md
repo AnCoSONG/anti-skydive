@@ -5,15 +5,15 @@
 ::: code-group
 
 ```sh [pnpm]
-pnpm add anti-skydive
+pnpm add @anti-skydive/core
 ```
 
 ```sh [npm]
-npm i anti-skydive
+npm i @anti-skydive/core
 ```
 
 ```sh [yarn]
-yarn add anti-skydive
+yarn add @anti-skydive/core
 ```
 
 :::
@@ -25,7 +25,7 @@ Using React? Also add [`@anti-skydive/react`](/api/react). On the server, see [`
 Create one guard as early as possible (app entry). It listens in the **capture phase** on `window`, so it sees every click, key, pointer move, input, form submit and history navigation before your app does.
 
 ```ts
-import { createSkydiveGuard } from 'anti-skydive'
+import { createSkydiveGuard } from '@anti-skydive/core'
 
 const guard = createSkydiveGuard({
   mode: 'event',   // 'throw' | 'event' | 'report'
@@ -39,7 +39,7 @@ On the server (SSR) `createSkydiveGuard` returns an inert guard — no globals t
 ## 2. Handle detections in one place
 
 ```ts
-import { onSkydive } from 'anti-skydive'
+import { onSkydive } from '@anti-skydive/core'
 
 const off = onSkydive((err) => {
   console.warn(err.message)
@@ -85,7 +85,7 @@ createSkydiveGuard({ maxSpeedup: 2 }) // stricter
 For fine control, pass detectors explicitly:
 
 ```ts
-import { createSkydiveGuard, rateWindow, minInterval, timingRegularity, pointerTeleport } from 'anti-skydive'
+import { createSkydiveGuard, rateWindow, minInterval, timingRegularity, pointerTeleport } from '@anti-skydive/core'
 
 createSkydiveGuard({
   threshold: 0.8,

@@ -1,6 +1,6 @@
 {
   "name": "@anti-skydive/react",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "React bindings for anti-skydive: guard your app against superhuman, agent-speed UI operations.",
   "license": "MIT",
   "author": "anti-skydive contributors",
@@ -39,21 +39,21 @@
     "provenance": true
   },
   "scripts": {
-    "build": "tsup src/index.tsx --format esm,cjs --dts --clean --target es2020 --external react --external anti-skydive",
+    "build": "tsup src/index.tsx --format esm,cjs --dts --clean --target es2020 --external react --external @anti-skydive/core",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json",
     "prepack": "pnpm run build"
   },
   "peerDependencies": {
-    "anti-skydive": "workspace:^",
-    "react": ">=17"
+    "react": ">=17",
+    "@anti-skydive/core": "workspace:^"
   },
   "devDependencies": {
-    "anti-skydive": "workspace:*",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "@anti-skydive/core": "workspace:*"
   },
   "repository": {
     "type": "git",

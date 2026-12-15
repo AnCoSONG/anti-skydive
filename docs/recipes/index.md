@@ -6,7 +6,7 @@ Detection is the easy part; the product decision is yours. Every recipe below pl
 
 ```ts
 // src/security/skydive-policy.ts
-import { createSkydiveGuard, onSkydive, type SkydiveDetectedError } from 'anti-skydive'
+import { createSkydiveGuard, onSkydive, type SkydiveDetectedError } from '@anti-skydive/core'
 
 export function installSkydivePolicy() {
   createSkydiveGuard({ mode: 'event', block: true, source: 'web' })

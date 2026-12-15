@@ -29,7 +29,7 @@ importers:
 
   bench:
     dependencies:
-      anti-skydive:
+      '@anti-skydive/core':
         specifier: workspace:*
         version: link:../packages/core
       playwright:
@@ -38,7 +38,7 @@ importers:
 
   docs:
     dependencies:
-      anti-skydive:
+      '@anti-skydive/core':
         specifier: workspace:*
         version: link:../packages/core
     devDependencies:
@@ -53,21 +53,21 @@ importers:
 
   packages/node:
     devDependencies:
-      anti-skydive:
+      '@anti-skydive/core':
         specifier: workspace:*
         version: link:../core
 
   packages/react:
     devDependencies:
+      '@anti-skydive/core':
+        specifier: workspace:*
+        version: link:../core
       '@types/react':
         specifier: ^18.3.12
         version: 18.3.33
       '@types/react-dom':
         specifier: ^18.3.1
         version: 18.3.7(@types/react@18.3.33)
-      anti-skydive:
-        specifier: workspace:*
-        version: link:../core
       react:
         specifier: ^18.3.1
         version: 18.3.1
